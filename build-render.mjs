@@ -188,6 +188,7 @@ function organization(obj){
  return obj;
 }
 function technical(html,p){
+ if(p==='index.html'&&!/<meta name="google-site-verification"/i.test(html))html=html.replace('</head>','<meta name="google-site-verification" content="XcWx80EDXlEutExNfnqFi8cnnx2iefdtWgDrPhUfjzY"></head>');
  if(p==='privacidade/index.html')html=html.replace(/<main\b[\s\S]*?<\/main>/i,legalPage('PRIVACIDADE E LGPD','Política de Privacidade e proteção de dados','Conheça o tratamento de dados pessoais no site, no formulário e nos canais de atendimento.',privacyBody));
  if(p==='termos/index.html')html=html.replace(/<\/main>/i,'<section class="section section-tint"><div class="container prose"><h2>Direitos do consumidor e cancelamento</h2><p>Nas contratações à distância, o direito de arrependimento previsto no art. 49 do Código de Defesa do Consumidor deve ser respeitado quando aplicável. Consulte o contrato para as condições de execução do serviço, sem restrição aos direitos previstos em lei. Envie solicitações para '+emailLink+'.</p><p>Referências: <a href="'+cdcUrl+'">Código de Defesa do Consumidor</a> e <a href="'+decreeUrl+'">Decreto nº 7.962/2013 (comércio eletrônico)</a>.</p><p>Consulte também a <a href="/privacidade/">Política de Privacidade</a> e a <a href="/cookies/">Política de Cookies</a>.</p></div></section></main>');
  if(p==='contato/index.html')html=html.replace('Os canais oficiais, e-mail corporativo e registro jurídico serão publicados após validação.','E-mail: '+emailLink+'. Telefone: '+phoneLink+'. '+whatsappLink+'.');
