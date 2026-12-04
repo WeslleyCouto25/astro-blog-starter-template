@@ -6,3 +6,6 @@ Python 3 e `pip install -r requirements.txt`; execute `python build.py`. Publiqu
 
 ## Antes de publicar
 Confirmar a operação do e-mail, dados da pessoa jurídica, informações obrigatórias ao consumidor (inclusive CNPJ, não fornecido), termos, retenção e fornecedores reais. Revisar perfis e aprofundar guias curtos com conteúdo original; não preencher com parágrafos repetidos. Não há promessa de aprovação, autoria de terceiros ou estágio fictício. As páginas não foram testadas no domínio definitivo.
+
+## V7 — revisão de publicação
+As políticas foram atualizadas com LGPD, CDC e Decreto nº 7.962/2013. A publicação comercial via render.yaml exige a variável `REP_CNPJ` com o cadastro real da empresa; nunca use um número inventado. O verificador apenas confere formato/dígitos, não verifica a titularidade. A prévia local funciona sem o CNPJ. Confirmar ainda o e-mail, a política operacional de retenção, os fornecedores efetivos e a aprovação dos perfis. A revisão textual das políticas não equivale a auditoria jurídica da operação. Não ative publicidade ou rastreadores sem atualizar a política e implementar os controles aplicáveis. Os guias mais curtos continuam sujeitos a aprofundamento editorial individual.
