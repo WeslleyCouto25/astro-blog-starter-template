@@ -111,3 +111,6 @@ apply_compliance(OUT)
 
 from revision import apply as revise
 revise(OUT)
+
+from atendimento import apply as update_atendimento
+update_atendimento(OUT)
