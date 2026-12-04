@@ -37,7 +37,7 @@ document.getElementById('clear-storage')?.addEventListener('click',()=>{try{loca
 
 def apply(out):
  out=Path(out);assets=out/'assets';home=Soup((out/'index.html').read_text(),'html.parser');basehome=str(home)
- # Retain old public paths, remove only the non-indexed account screen.
+ 
  import shutil
  shutil.rmtree(out/'conta',ignore_errors=True)
  for slug,(title,desc,body) in PAGES.items():
@@ -67,7 +67,7 @@ def apply(out):
   if slug=='sobre':
    s.main.append(fragment(f'<section class="narrow"><h2>Quem atende você</h2><p>{COMPANY}</p><p>{ADDRESS}</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p><a href="/professores/">Nossa equipe</a></section>'))
   if slug=='mapa-do-site':s.main.append(fragment('<section class="mapgroup"><h2>Serviços e políticas</h2><p><a href="/como-funciona/">Como funciona</a> · <a href="/cookies/">Cookies</a></p></section>'))
-  # Remove old institutional references from both visible text and structured data.
+  
   html=str(s).replace('contato@relatorioestagio.com.br',EMAIL).replace('Praia de Botafogo, 300, C56, sala 28, Botafogo, Rio de Janeiro – RJ, CEP 22250-905, Brasil',ADDRESS).replace('Consultar área de acompanhamento (ambiente de demonstração)','Consultar atendimento')
   s=Soup(html,'html.parser');title=s.h1.get_text(' ',strip=True);desc=s.select_one('meta[name=description]')['content'];url=BASE+('/' if not slug else '/'+slug+'/');
   if slug=='404':url=BASE+'/404.html'

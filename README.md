@@ -9,3 +9,6 @@ Confirmar a operação do e-mail, dados da pessoa jurídica, informações obrig
 
 ## V7 — revisão de publicação
 As políticas foram atualizadas com LGPD, CDC e Decreto nº 7.962/2013. A publicação comercial via render.yaml exige a variável `REP_CNPJ` com o cadastro real da empresa; nunca use um número inventado. O verificador apenas confere formato/dígitos, não verifica a titularidade. A prévia local funciona sem o CNPJ. Confirmar ainda o e-mail, a política operacional de retenção, os fornecedores efetivos e a aprovação dos perfis. A revisão textual das políticas não equivale a auditoria jurídica da operação. Não ative publicidade ou rastreadores sem atualizar a política e implementar os controles aplicáveis. Os guias mais curtos continuam sujeitos a aprofundamento editorial individual.
+
+## Revisão V8
+80 URLs públicas; preservadas as 79 anteriores. Guia de projetos de extensão com fontes institucionais, formulário com escolha de serviço e estimativa, contato direto e revisão dos metadados e JSON-LD. A auditoria local não substitui a inspeção de URLs do Search Console, o Rich Results Test ou uma análise de desempenho em produção. O catálogo de preços apresenta valores iniciais, não pagamentos automáticos.

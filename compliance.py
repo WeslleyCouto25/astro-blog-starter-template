@@ -39,7 +39,7 @@ def apply(out):
         if slug in policies:
             a=s.select_one('article.article'); title=a.h1.get_text(); desc=a.select_one('.standfirst').get_text()
             a.clear(); a.append(BeautifulSoup(f'<h1>{escape(title)}</h1><p class="standfirst">{escape(desc)}</p><p class="byline">Revisão: 4 de dezembro de 2026</p>{policies[slug]}','html.parser'))
-        # Never post personal data to a static route if JS is unavailable.
+        
         form=s.select_one('#leadform')
         if form:
             form['action']='https://wa.me/5541985015756'; form['method']='get'
