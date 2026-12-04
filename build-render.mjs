@@ -2,17 +2,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 const root=process.cwd(), out=path.join(root,'dist'), base='https://comprartccbrasil.com.br';
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
-const sitemap=fs.readFileSync('sitemap.xml','utf8');
+const updatedDate='2026-12-04';
+const sitemap=fs.readFileSync('sitemap.xml','utf8').replace('</urlset>','  <url><loc>'+base+'/cookies/</loc><lastmod>'+updatedDate+'</lastmod></url>\n</urlset>');
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>new URL(x[1]));
 if(!urls.length||urls.some(u=>u.origin!==base))throw new Error('Sitemap inválido');
 const pages=[...new Set(urls.map(u=>u.pathname.replace(/^\//,'')+'index.html').concat('obrigado/index.html'))];
 const allowed=new Set(['.css','.js','.mjs','.svg','.png','.jpg','.jpeg','.webp','.avif','.gif','.ico','.woff','.woff2','.pdf','.txt','.json','.mp4']);
 function copy(p){const to=path.join(out,p);fs.mkdirSync(path.dirname(to),{recursive:true});fs.copyFileSync(p,to);}
 function assets(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())assets(p);else if(e.isFile()&&allowed.has(path.extname(p).toLowerCase()))copy(p);}}
-assets('assets');copy('robots.txt');copy('sitemap.xml');
+assets('assets');copy('robots.txt');fs.writeFileSync(path.join(out,'sitemap.xml'),sitemap);
 const warnings=[];
 
 const official={
+ researchLaw:['https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/l14874.htm','Lei nº 14.874/2024 — pesquisa com seres humanos'],
+ researchDecree:['https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12651.htm','Decreto nº 12.651/2025 — regulamentação da pesquisa com seres humanos'],
  mec:['https://www.gov.br/mec/pt-br/politica-regulacao-supervisao-educacao-superior/cadastro-nacional-de-cursos-e-ies','Cadastro Nacional de Cursos e IES (MEC)'],
  ldb:['https://planalto.gov.br/ccivil_03/leis/l9394compilado.htm','Lei de Diretrizes e Bases da Educação Nacional (Lei nº 9.394/1996)'],
  abnt:['https://portal.biblioteca.ufabc.edu.br/servicos/normalizacao','Guia de normalização da Biblioteca da UFABC'],
@@ -21,10 +24,10 @@ const official={
  bdtd:['https://www.gov.br/pt-br/servicos/biblioteca-digital-brasileira-de-teses-e-dissertacoes','Biblioteca Digital Brasileira de Teses e Dissertações (IBICT)'],
  cnpq:['https://www.gov.br/cnpq/pt-br/composicao/comissao-de-integridade/diretrizes','Diretrizes de integridade do CNPq'],
  policy:['https://www.gov.br/cnpq/pt-br/composicao/comissao-de-integridade/documentos','Política de Integridade do CNPq, Portaria nº 2.664/2026'],
- ibge:['https://www.ibge.gov.br/cidadesat/','IBGE Cidades e Estados'],
+ ibge:['https://www.ibge.gov.br/cidades-e-estados','IBGE Cidades e Estados'],
  ethics:['https://www.gov.br/conselho-nacional-de-saude/pt-br/atos-normativos/resolucoes/2016/resolucao-no-510.pdf/view','Resolução CNS nº 510/2016'],
- lgpd:['https://planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15352.htm','Lei nº 15.352/2026, alteração da LGPD'],
- cdc:['https://www.planalto.gov.br/ccivil_03/codigos/quadro_cod.htm','Código de Defesa do Consumidor no Portal da Legislação']
+ lgpd:['https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm','Lei Geral de Proteção de Dados Pessoais (texto compilado)'],
+ cdc:['https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm','Código de Defesa do Consumidor (Lei nº 8.078/1990)']
 };
 const sourceLink=k=>'<a href="'+official[k][0]+'">'+official[k][1]+'</a>';
 const blocks={
@@ -44,8 +47,8 @@ const blocks={
  'servicos/metodologia-cientifica/index.html':['Como construir um método que responda à pergunta',[
  'Escreva a pergunta de pesquisa antes de escolher a técnica de coleta. Uma revisão bibliográfica, uma análise documental e um estudo com participantes produzem evidências diferentes. Delimite o objeto, a unidade de análise, o período, os critérios de inclusão e exclusão e os procedimentos de interpretação. Registre as decisões para que o leitor compreenda como o material foi selecionado.',
  'Em uma revisão de literatura, guarde a expressão de busca, as bases consultadas, as datas da consulta e os motivos de exclusão. Em um estudo quantitativo, identifique as variáveis e suas unidades de medida antes de escolher as técnicas estatísticas. Em um estudo qualitativo, descreva como as categorias serão desenvolvidas e como as interpretações serão relacionadas aos registros.',
- 'Projetos com participantes ou informações identificáveis devem ser discutidos com a instituição antes da coleta. As regras de ética e proteção de dados variam conforme a natureza da pesquisa. O Conselho Nacional de Saúde mantém referências normativas para a área, que devem ser lidas em conjunto com as regras vigentes e a orientação institucional.'
- ],['capes','bdtd','ethics'],'metodologia-cientifica.webp','Ilustração de fluxograma de pesquisa, lupa e gráficos'],
+ 'Projetos com participantes ou informações identificáveis devem ser discutidos com a instituição antes da coleta. As regras de ética e proteção de dados variam conforme a natureza da pesquisa. Consulte a Lei nº 14.874/2024 e seu Decreto regulamentador nº 12.651/2025, além das referências do Conselho Nacional de Saúde aplicáveis ao projeto e das orientações institucionais.'
+ ],['capes','bdtd','ethics','researchLaw','researchDecree'],'metodologia-cientifica.webp','Ilustração de fluxograma de pesquisa, lupa e gráficos'],
  'servicos/preparacao-banca/index.html':['Prepare uma apresentação que você consiga defender',[
  'Organize a apresentação a partir do problema de pesquisa, dos objetivos, da justificativa, do método, dos resultados e das limitações. Em vez de transcrever capítulos inteiros, selecione as evidências necessárias para explicar como chegou às conclusões. Use figuras legíveis e confira a origem de cada dado apresentado.',
  'Faça ensaios cronometrados conforme o tempo definido pela instituição. Treine respostas para perguntas sobre a escolha da metodologia, os critérios de seleção das fontes, as limitações e a relação entre os objetivos e os resultados. Caso uma pergunta ultrapasse o alcance do estudo, explique o limite sem inventar informações.',
@@ -142,21 +145,114 @@ function enrich(html,p){
  return html;
 }
 
-for(const p of pages){let html=fs.readFileSync(p,'utf8');if(!/<title>[^<]+<\/title>/i.test(html))throw new Error('Sem title: '+p);
+
+const contactEmail='contato@comprartccbrasil.com.br', contactPhone='+5541985015076', phoneLabel='(41) 98501-5076';
+const lgpdUrl='https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm';
+const cdcUrl='https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm';
+const decreeUrl='https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm';
+const cookieGuide='https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia_orientativo_cookies_e_protecao_de_dados_pessoais';
+const emailLink='<a href="mailto:'+contactEmail+'">'+contactEmail+'</a>';
+const phoneLink='<a href="tel:'+contactPhone+'">'+phoneLabel+'</a>';
+const whatsappLink='<a href="https://wa.me/5541985015076" rel="noopener noreferrer">WhatsApp: '+phoneLabel+'</a>';
+const section=(h,body)=>'<h2>'+h+'</h2>'+body;
+const privacyBody=[
+ section('1. Identificação e canal de privacidade','<p>Comprar TCC Brasil é a marca utilizada na oferta de orientação, revisão e apoio acadêmico. A identificação jurídica do prestador, incluindo razão social e CNPJ, deve ser conferida antes da contratação. Para exercer direitos sobre seus dados ou esclarecer dúvidas, escreva para '+emailLink+' com o assunto Privacidade / LGPD, ou ligue para '+phoneLink+'.</p>'),
+ section('2. Informações coletadas','<p>Os formulários podem solicitar nome, e-mail, telefone, área ou curso, modalidade de serviço, prazo e descrição da necessidade. Os campos obrigatórios variam conforme o formulário. Envie apenas dados pertinentes ao pedido; não inclua senhas, documentos de identidade, prontuários, dados sensíveis de terceiros ou arquivos acadêmicos confidenciais nesta etapa.</p><p>A visita ao site também pode gerar registros técnicos da infraestrutura de hospedagem, como endereço IP, horário, navegador, URL solicitada e informações necessárias à segurança e à prestação do serviço.</p>'),
+ section('3. Finalidades e bases legais','<p>As informações encaminhadas pelo próprio interessado podem ser tratadas para responder a consultas, elaborar propostas e realizar procedimentos preliminares à contratação, a pedido do titular (art. 7º, V, da LGPD). Se houver contratação, os dados pertinentes podem ser tratados para execução do contrato e cumprimento de obrigações legais. Registros técnicos podem ser tratados para segurança, prevenção de abusos e exercício regular de direitos, conforme a base legal aplicável e a necessidade de cada operação.</p><p>O aceite do formulário confirma a ciência do encaminhamento ao WhatsApp; não autoriza automaticamente publicidade ou compartilhamento para fins incompatíveis. Eventual uso para marketing deverá ter fundamento legal próprio e mecanismo de oposição ou revogação quando cabível.</p>'),
+ section('4. Funcionamento do formulário e fornecedores','<p>O formulário desta versão do site prepara a mensagem no navegador e abre o WhatsApp com os campos preenchidos. O site estático não grava os pedidos em banco de dados próprio. O visitante decide se envia a mensagem, mas o conteúdo já é encaminhado ao serviço externo ao abrir o link. O WhatsApp/Meta e a hospedagem Render possuem políticas próprias: <a href="https://www.whatsapp.com/legal/privacy-policy">Privacidade do WhatsApp</a> e <a href="https://render.com/privacy">Privacidade do Render</a>.</p><p>As informações enviadas podem ser acessadas por profissionais autorizados para avaliar ou executar o serviço, dentro da necessidade de cada etapa. Eventual transferência internacional deve observar as hipóteses e garantias previstas na LGPD e na regulamentação aplicável.</p>'),
+ section('5. Conservação e segurança','<p>A conservação dos dados deve seguir a finalidade do tratamento, os prazos legais e a necessidade de exercício de direitos. Não há um prazo único para todas as categorias. A exclusão é analisada conforme a natureza da informação e as hipóteses legais de conservação. O tratamento deve observar acesso limitado, confidencialidade e medidas técnicas e administrativas adequadas ao risco. Nenhum ambiente tecnológico oferece garantia absoluta contra incidentes.</p>'),
+ section('6. Direitos do titular','<p>Nos termos do art. 18 da LGPD, você pode solicitar confirmação do tratamento, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários ou irregulares, portabilidade nos termos da regulamentação, informações sobre compartilhamento e revogação do consentimento quando esta for a base utilizada. Há também direito de oposição nos casos previstos em lei e de petição perante a autoridade competente.</p><p>Envie a solicitação para '+emailLink+'. Poderemos solicitar informações proporcionais para verificar a identidade, evitando a entrega de dados a pessoas não autorizadas. Os pedidos serão examinados conforme os procedimentos e prazos legais aplicáveis.</p>'),
+ section('7. Cookies e tecnologias semelhantes','<p>O código próprio desta versão estática não configura cookies de publicidade ou analytics. Os fornecedores tecnológicos podem realizar tratamento técnico independente. Consulte a <a href="/cookies/">Política de Cookies</a> para saber como gerenciar suas preferências e como futuras integrações serão tratadas.</p>'),
+ section('8. Referências legais e atualização','<p>Consulte a <a href="'+lgpdUrl+'">Lei nº 13.709/2018 (LGPD), em sua redação compilada</a> e as orientações da <a href="https://www.gov.br/anpd/">Agência Nacional de Proteção de Dados</a>. Última revisão editorial: 4 de dezembro de 2026. Esta política deverá ser revista quando houver mudança relevante nas finalidades, fornecedores ou tecnologias empregadas.</p>')
+].join('');
+const cookieBody=[
+ section('O que são cookies','<p>Cookies são pequenos registros que um site ou serviço pode armazenar no navegador para reconhecer preferências, manter sessões ou realizar outras funções técnicas. Tecnologias semelhantes, como armazenamento local, também podem registrar informações no dispositivo. O uso de cada recurso deve ser informado de acordo com sua finalidade.</p>'),
+ section('Recursos da versão atual','<p>O código próprio deste site estático não configura cookies de publicidade, remarketing, analytics ou personalização. O formulário usa JavaScript para preparar uma mensagem no WhatsApp e não depende de um cookie próprio para funcionar. Registros de infraestrutura, como logs de acesso, não são necessariamente cookies.</p><p>Ao visitar o site, a hospedagem pode executar operações técnicas de segurança e entrega do conteúdo. Ao clicar em links externos, como WhatsApp, o visitante passa a interagir com serviços que possuem regras próprias de privacidade. Consulte a <a href="/privacidade/">Política de Privacidade</a> para conhecer essas operações.</p>'),
+ section('Categorias e preferências','<p>Cookies estritamente necessários, quando utilizados, atendem a funções técnicas essenciais. Cookies de medição, personalização ou publicidade possuem finalidades distintas. Caso sejam introduzidos recursos opcionais que dependam de consentimento, estes não deverão ser acionados antes de uma escolha válida; deverá existir opção acessível de recusa e revisão das preferências.</p><p>Você pode consultar, remover ou bloquear cookies nas configurações do navegador. Bloquear recursos essenciais de outros serviços pode afetar o funcionamento deles. Nesta versão não há cookies opcionais próprios configurados para ativar ou desativar por meio de um painel.</p>'),
+ section('Referências e contato','<p>Consulte o <a href="'+cookieGuide+'">Guia Orientativo de Cookies e Proteção de Dados Pessoais da ANPD</a> e a <a href="'+lgpdUrl+'">LGPD</a>. Em caso de dúvida, escreva para '+emailLink+'. Última revisão editorial: 4 de dezembro de 2026.</p>')
+].join('');
+const legalPage=(label,heading,lead,body)=>'<main id="conteudo"><section class="page-top"><div class="container narrow"><span class="eyebrow">'+label+'</span><h1>'+heading+'</h1><p class="lead">'+lead+'</p></div></section><section class="section"><div class="container prose">'+body+'</div></section></main>';
+const cookiesTitle='Política de Cookies | Comprar TCC Brasil', cookiesDescription='Conheça os recursos técnicos do site, o uso de cookies e as orientações de privacidade e controle do navegador.';
+function cookiesTemplate(){
+ let html=fs.readFileSync('privacidade/index.html','utf8');
+ html=html.replace(/<title>[\s\S]*?<\/title>/i,'<title>'+cookiesTitle+'</title>').replace(/<meta name="description" content="[^"]*">/i,'<meta name="description" content="'+cookiesDescription+'">');
+ html=html.replace(/<link rel="canonical" href="[^"]*">/i,'<link rel="canonical" href="'+base+'/cookies/">');
+ html=html.replace(/<meta property="og:title" content="[^"]*">/i,'<meta property="og:title" content="'+cookiesTitle+'">').replace(/<meta property="og:description" content="[^"]*">/i,'<meta property="og:description" content="'+cookiesDescription+'">').replace(/<meta property="og:url" content="[^"]*">/i,'<meta property="og:url" content="'+base+'/cookies/">');
+ html=html.replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi,'');
+ return html.replace(/<main\b[\s\S]*?<\/main>/i,legalPage('COOKIES E TRANSPARÊNCIA','Política de Cookies','Informações sobre tecnologias de navegação e suas preferências.',cookieBody));
+}
+const audit={pages:0,missingDescriptions:[],missingH1:[],duplicateTitles:[],invalidJsonLd:[],imageCount:0,maxImageBytes:0,missingMedia:[],titles:new Set(),missingCanonicals:[],missingFooters:[],missingFavicon:[],externalHosts:new Set()};
+function organization(obj){
+ obj.email=contactEmail;obj.telephone=contactPhone;
+ obj.contactPoint={'@type':'ContactPoint',contactType:'customer service',telephone:contactPhone,email:contactEmail,areaServed:'BR',availableLanguage:'pt-BR'};
+ return obj;
+}
+function technical(html,p){
+ if(p==='privacidade/index.html')html=html.replace(/<main\b[\s\S]*?<\/main>/i,legalPage('PRIVACIDADE E LGPD','Política de Privacidade e proteção de dados','Conheça o tratamento de dados pessoais no site, no formulário e nos canais de atendimento.',privacyBody));
+ if(p==='termos/index.html')html=html.replace(/<\/main>/i,'<section class="section section-tint"><div class="container prose"><h2>Direitos do consumidor e cancelamento</h2><p>Nas contratações à distância, o direito de arrependimento previsto no art. 49 do Código de Defesa do Consumidor deve ser respeitado quando aplicável. Consulte o contrato para as condições de execução do serviço, sem restrição aos direitos previstos em lei. Envie solicitações para '+emailLink+'.</p><p>Referências: <a href="'+cdcUrl+'">Código de Defesa do Consumidor</a> e <a href="'+decreeUrl+'">Decreto nº 7.962/2013 (comércio eletrônico)</a>.</p><p>Consulte também a <a href="/privacidade/">Política de Privacidade</a> e a <a href="/cookies/">Política de Cookies</a>.</p></div></section></main>');
+ if(p==='contato/index.html')html=html.replace('Os canais oficiais, e-mail corporativo e registro jurídico serão publicados após validação.','E-mail: '+emailLink+'. Telefone: '+phoneLink+'. '+whatsappLink+'.');
+ html=html.replace(/<footer\b[\s\S]*?<\/footer>/i,footer=>{
+  if(!footer.includes('href="/cookies/"'))footer=footer.replace(/(<a\b[^>]*href="[^"]*privacidade(?:\/index\.html|\/)"[^>]*>[\s\S]*?<\/a>)/i,'$1<a href="/cookies/">Política de Cookies</a>');
+  if(!footer.includes('href="/cookies/"'))footer=footer.replace('</footer>','<div class="container"><a href="/cookies/">Política de Cookies</a></div></footer>');
+  const contacts='<div class="footer-contact" style="margin-top:.75rem;overflow-wrap:anywhere"><p><strong>Canais de atendimento</strong></p><p>E-mail: '+emailLink+'<br>Telefone: '+phoneLink+'<br>'+whatsappLink+'</p></div>';
+  if(/<h3>Atendimento<\/h3>/i.test(footer))footer=footer.replace(/<h3>Atendimento<\/h3>/i,'<h3>Atendimento</h3>'+contacts);
+  else footer=footer.replace('</footer>','<div class="container">'+contacts+'</div></footer>');
+  return footer;
+ });
+ const canonical=base+'/'+p.replace(/index\.html$/,'');
+ html=html.replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi,(all,raw)=>{
+  try{const obj=JSON.parse(raw);if(obj['@type']==='Organization')organization(obj);return '<script type="application/ld+json">'+JSON.stringify(obj)+'</script>';}catch{return all;}
+ });
+ if(p==='cookies/index.html'){
+  const schema={'@context':'https://schema.org','@type':'WebPage','@id':canonical+'#webpage',url:canonical,name:cookiesTitle,description:cookiesDescription,inLanguage:'pt-BR',isPartOf:{'@id':base+'/#website'},publisher:{'@id':base+'/#organizacao'}};
+  html=html.replace('</head>','<script type="application/ld+json">'+JSON.stringify(schema)+'</script></head>');
+ }
+ if(!/<link\b[^>]*rel="(?:shortcut )?icon"/i.test(html))html=html.replace('</head>','<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"></head>');
+ if(p==='index.html'&&fs.existsSync(path.join(out,mediaDir,'favicon.png'))){
+  html=html.replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi,(all,raw)=>{try{const o=JSON.parse(raw);if(o['@type']!=='Organization')return all;if(fs.existsSync(path.join(out,mediaDir,'logo-quadrado.png')))o.logo={'@type':'ImageObject',url:base+'/'+mediaDir+'logo-quadrado.png',width:256,height:256};return '<script type="application/ld+json">'+JSON.stringify(o)+'</script>';}catch{return all;}});
+ }
+ // Noncritical illustrations are fetched close to the viewport. Header branding stays eager.
+ html=html.replace(/<img\b[^>]*>/gi,img=>{
+  if(!/src="\/assets\/comprartccbrasil\/[^"]+\.webp"/i.test(img)||/\/logo\.webp"/i.test(img))return img;
+  if(!/\bloading=/i.test(img))img=img.replace(/>$/,' loading="lazy">');
+  if(!/\bdecoding=/i.test(img))img=img.replace(/>$/,' decoding="async">');
+  if(!/\bfetchpriority=/i.test(img))img=img.replace(/>$/,' fetchpriority="low">');
+  return img;
+ });
+ audit.pages++;
+ const title=html.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim();
+ if(title){if(audit.titles.has(title))audit.duplicateTitles.push(p);audit.titles.add(title);}
+ if(!/<meta name="description" content="[^"]+"/i.test(html))audit.missingDescriptions.push(p);
+ if((html.match(/<h1\b/gi)||[]).length!==1)audit.missingH1.push(p);
+ if(!html.includes('rel="canonical" href="'+canonical+'"')&&p!=='obrigado/index.html')audit.missingCanonicals.push(p);
+ if(!html.includes('mailto:'+contactEmail))audit.missingFooters.push(p);
+ if(!/<link\b[^>]*rel="(?:shortcut )?icon"/i.test(html))audit.missingFavicon.push(p);
+ for(const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)){try{JSON.parse(m[1]);}catch{audit.invalidJsonLd.push(p);}}
+ for(const m of html.matchAll(/href="(https?:\/\/[^"]+)"/g)){try{audit.externalHosts.add(new URL(m[1]).hostname);}catch{}}
+ return html;
+}
+for(const f of ['logo.webp','favicon.png',...Object.keys(mediaSizes)]){
+ const file=path.join(out,mediaDir,f);
+ if(!fs.existsSync(file)){audit.missingMedia.push(f);continue;}
+ const bytes=fs.statSync(file).size;audit.imageCount++;audit.maxImageBytes=Math.max(audit.maxImageBytes,bytes);
+ if(bytes>100000)warnings.push('Imagem acima de 100 kB: '+f+' ('+bytes+' bytes)');
+}
+
+for(const p of pages){let html=p==='cookies/index.html'?cookiesTemplate():fs.readFileSync(p,'utf8');if(!/<title>[^<]+<\/title>/i.test(html))throw new Error('Sem title: '+p);
 for(const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)){try{JSON.parse(m[1]);}catch(e){throw new Error('JSON-LD inválido em '+p+': '+e.message);}}
 const expected=base+'/'+p.replace(/index\.html$/,'');
 if(p!=='obrigado/index.html'&&!html.includes('rel="canonical" href="'+expected+'"'))warnings.push('Canonical divergente: '+p);
 const current=base+'/'+p;
 html=html.replace(/\bhref="([^"]+)"/gi,(whole,href)=>{if(!href||href.startsWith('#')||/^(?:https?:|mailto:|tel:|javascript:|data:|\/\/)/i.test(href))return whole;try{const u=new URL(href,current);if(u.origin===base&&u.pathname.endsWith('/index.html'))return 'href="'+u.pathname.replace(/index\.html$/,'')+u.search+u.hash+'"';}catch{}return whole;});
-html=enrich(html,p);
+html=technical(enrich(html,p),p);
 const dest=path.join(out,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html);
 }
-if(imageEntries.size){
+{
  let updated=sitemap.replace('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">');
  updated=updated.replace(/<url>([\s\S]*?)<\/url>/g,(all,body)=>{
   const loc=body.match(/<loc>([^<]+)<\/loc>/)?.[1];if(!loc)return all;
   const p=new URL(loc).pathname.replace(/^\//,'')+'index.html', image=imageEntries.get(p);
-  return image?'<url>'+body+'<image:image><image:loc>'+image+'</image:loc></image:image></url>':all;
+  const changed=body.replace(/<lastmod>[^<]*<\/lastmod>/,'<lastmod>'+updatedDate+'</lastmod>');return '<url>'+changed+(image?'<image:image><image:loc>'+image+'</image:loc></image:image>':'')+'</url>';
  });
  fs.writeFileSync(path.join(out,'sitemap.xml'),updated);
 }
@@ -166,3 +262,6 @@ for(const p of pages){const html=fs.readFileSync(path.join(out,p),'utf8');for(co
 console.log('Páginas HTML publicadas: '+pages.length+'; URLs no sitemap: '+urls.length+'; avisos: '+warnings.length);
 for(const w of [...new Set(warnings)])console.warn(w);
 if(warnings.length)console.warn('Revise avisos de links e canonical antes da divulgação.');
+const summary={...audit,titles:audit.titles.size,externalHosts:[...audit.externalHosts].sort(),sitemapUrls:urls.length,warningCount:new Set(warnings).size};
+console.log('SEO_AUDIT '+JSON.stringify(summary));
+if(audit.invalidJsonLd.length)throw new Error('JSON-LD inválido após enriquecimento');
