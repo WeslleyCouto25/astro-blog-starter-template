@@ -32,6 +32,6 @@ assert len(urls)==len(set(urls))
 assert len(titles)==len(set(titles)) and len(descriptions)==len(set(descriptions))
 assert not orphans,orphans
 assert not errors,errors
-with (root.parent/'auditoria-seo-relatorio-estagio-v3.csv').open('w',encoding='utf-8-sig',newline='') as f:
+with (root.parent/'auditoria-seo-relatorio-estagio-v7.csv').open('w',encoding='utf-8-sig',newline='') as f:
  w=csv.DictWriter(f,fieldnames=rows[0].keys(),delimiter=';');w.writeheader();w.writerows(rows)
 print('HTML:',len(files),'public URLs:',len(urls),'orphans:',len(orphans),'errors:',len(errors),'main words:',sum(x['palavras_main'] for x in rows if x['indexavel']),'min/max:',min(x['palavras_main'] for x in rows if x['indexavel']),max(x['palavras_main'] for x in rows if x['indexavel']))
