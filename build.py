@@ -114,3 +114,6 @@ revise(OUT)
 
 from atendimento import apply as update_atendimento
 update_atendimento(OUT)
+
+from expansao import apply as expand_pages
+expand_pages(OUT)

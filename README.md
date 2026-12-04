@@ -12,3 +12,6 @@ As políticas foram atualizadas com LGPD, CDC e Decreto nº 7.962/2013. A public
 
 ## Revisão V8
 80 URLs públicas; preservadas as 79 anteriores. Guia de projetos de extensão com fontes institucionais, formulário com escolha de serviço e estimativa, contato direto e revisão dos metadados e JSON-LD. A auditoria local não substitui a inspeção de URLs do Search Console, o Rich Results Test ou uma análise de desempenho em produção. O catálogo de preços apresenta valores iniciais, não pagamentos automáticos.
+
+## V10 — expansão de conteúdo
+A página inicial foi ampliada com acompanhamento por etapa, comparação de serviços, exemplos hipotéticos por formação, ferramentas, extensão, transparência e chamada de atendimento. As 79 páginas internas receberam material complementar próprio, preservando as URLs, valores, imagens e políticas. A extensão de cada artigo varia de acordo com seu assunto; os guias menores ainda precisam de revisão e aprofundamento individual antes de publicação editorial definitiva. Os exemplos não são casos reais da empresa nem testemunhos de clientes. O lançamento comercial continua condicionado à identificação legal do fornecedor e às verificações em produção.
