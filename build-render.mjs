@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {setupV8,applyV8,auditV8} from './site-v8.mjs';
+import {setupV9,applyV9,auditV9,universitiesTemplate} from './site-v9.mjs';
 const root=process.cwd(), out=path.join(root,'dist'), base='https://comprartccbrasil.com.br';
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 const updatedDate='2026-12-04';
-const sitemap=fs.readFileSync('sitemap.xml','utf8').replace('</urlset>','  <url><loc>'+base+'/cookies/</loc><lastmod>'+updatedDate+'</lastmod></url>\n</urlset>');
+const sitemap=fs.readFileSync('sitemap.xml','utf8').replace('</urlset>','  <url><loc>'+base+'/cookies/</loc><lastmod>'+updatedDate+'</lastmod></url>\n  <url><loc>'+base+'/universidades/</loc><lastmod>'+updatedDate+'</lastmod></url>\n</urlset>');
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>new URL(x[1]));
 if(!urls.length||urls.some(u=>u.origin!==base))throw new Error('Sitemap inválido');
 const pages=[...new Set(urls.map(u=>u.pathname.replace(/^\//,'')+'index.html').concat('obrigado/index.html'))];
@@ -301,14 +302,14 @@ function commercialDesign(html,p){
  return html;
 }
 
-setupV8(out);
-for(const p of pages){let html=p==='cookies/index.html'?cookiesTemplate():fs.readFileSync(p,'utf8');if(!/<title>[^<]+<\/title>/i.test(html))throw new Error('Sem title: '+p);
+setupV8(out);setupV9(out);
+for(const p of pages){let html=p==='cookies/index.html'?cookiesTemplate():p==='universidades/index.html'?universitiesTemplate():fs.readFileSync(p,'utf8');if(!/<title>[^<]+<\/title>/i.test(html))throw new Error('Sem title: '+p);
 for(const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)){try{JSON.parse(m[1]);}catch(e){throw new Error('JSON-LD inválido em '+p+': '+e.message);}}
 const expected=base+'/'+p.replace(/index\.html$/,'');
 if(p!=='obrigado/index.html'&&!html.includes('rel="canonical" href="'+expected+'"'))warnings.push('Canonical divergente: '+p);
 const current=base+'/'+p;
 html=html.replace(/\bhref="([^"]+)"/gi,(whole,href)=>{if(!href||href.startsWith('#')||/^(?:https?:|mailto:|tel:|javascript:|data:|\/\/)/i.test(href))return whole;try{const u=new URL(href,current);if(u.origin===base&&u.pathname.endsWith('/index.html'))return 'href="'+u.pathname.replace(/index\.html$/,'')+u.search+u.hash+'"';}catch{}return whole;});
-html=applyV8(commercialDesign(redesign(technical(enrich(html,p),p),p),p),p);
+html=applyV9(applyV8(commercialDesign(redesign(technical(enrich(html,p),p),p),p),p),p);
 const dest=path.join(out,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html);
 }
 {
@@ -330,13 +331,13 @@ const summary={...audit,titles:audit.titles.size,externalHosts:[...audit.externa
 const mediaReport=['logo.webp','logo-quadrado.webp','favicon.png',...Object.keys(mediaSizes)].filter(f=>fs.existsSync(path.join(out,mediaDir,f))).map(f=>({file:f,bytes:fs.statSync(path.join(out,mediaDir,f)).size}));
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const googleTag=fs.readFileSync(path.join(out,'index.html'),'utf8').includes('name="google-site-verification" content="XcWx80EDXlEutExNfnqFi8cnnx2iefdtWgDrPhUfjzY"');
-const v8=auditV8(out,pages,mediaDir);
-const report={...summary,imageCount:v8.media.length,maxImageBytes:v8.largestMediaBytes,googleVerificationTag:googleTag,imagePageCount:imageEntries.size,media:mediaReport,v8,generatedAt:new Date().toISOString()};
+const v8=auditV8(out,pages,mediaDir);const v9=auditV9(out,pages);
+const report={...summary,imageCount:v8.media.length,maxImageBytes:v8.largestMediaBytes,googleVerificationTag:googleTag,imagePageCount:imageEntries.size,media:mediaReport,v8,v9,generatedAt:new Date().toISOString()};
 const dash=path.join(out,'painel-seo');fs.mkdirSync(dash,{recursive:true});
 const metrics=[['Páginas HTML',report.pages],['URLs no sitemap',report.sitemapUrls],['Imagens',report.imageCount],['Páginas ilustradas',report.imagePageCount],['Maior imagem', (report.maxImageBytes/1000).toFixed(1)+' kB'],['Avisos internos',report.warningCount],['Títulos repetidos',report.duplicateTitles.length],['JSON-LD inválido',report.invalidJsonLd.length],['Tag Google',googleTag?'Presente':'Ausente']];
 const dashboard='<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Painel técnico | Comprar TCC Brasil</title><link rel="stylesheet" href="/assets/site.css"><style>.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}.metric{background:#f1faf5;padding:18px;border-radius:14px;border:1px solid #dce8e2}.metric strong{display:block;font-size:26px;color:#087953}.report-list{padding-left:20px;overflow-wrap:anywhere}.report-list li{margin:8px 0}.report-list a{color:#087953;text-decoration:underline}</style></head><body><main class="container section"><p><a href="/">← Voltar ao site</a></p><h1>Painel técnico de SEO</h1><p>Última compilação: '+esc(report.generatedAt)+' (UTC). Dados reais da compilação, não métricas de visitantes. Página pública sem informações pessoais, não incluída no sitemap.</p><div class="metric-grid">'+metrics.map(([k,v])=>'<div class="metric">'+esc(k)+'<strong>'+esc(v)+'</strong></div>').join('')+'</div><h2 style="margin-top:36px">Acompanhar resultados no Google</h2><p>O Search Console fornece cliques, impressões e indexação após a validação da propriedade. A tag HTML de verificação não mede tráfego. O GA4 ainda não está conectado.</p><ul class="report-list"><li><a href="https://search.google.com/search-console">Google Search Console</a></li><li><a href="https://analytics.google.com/">Google Analytics</a></li><li><a href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fcomprartccbrasil.com.br%2F">PageSpeed Insights</a></li><li><a href="https://search.google.com/test/rich-results">Teste de resultados avançados</a></li><li><a href="/sitemap.xml">Sitemap XML</a></li><li><a href="/robots.txt">Robots.txt</a></li></ul><h2>Imagens publicadas</h2><ul class="report-list">'+mediaReport.map(m=>'<li><a href="/'+mediaDir+esc(m.file)+'">'+esc(m.file)+'</a> — '+(m.bytes/1000).toFixed(1)+' kB</li>').join('')+'</ul><h2>Páginas com ilustrações</h2><ul class="report-list">'+[...imageEntries.entries()].map(([p,u])=>'<li><a href="/'+esc(p.replace(/index\\.html$/,''))+'">'+esc(p.replace(/index\\.html$/,'')||'Página inicial')+'</a></li>').join('')+'</ul><p>Auditoria de HTML: sintaxe JSON-LD, H1, títulos, descrições, canônicas, contatos, favicon e referências locais. Não substitui teste de navegação, acessibilidade, validade semântica do schema ou Core Web Vitals.</p></main></body></html>';
 const countsHtml='<h2>Auditoria V8: palavras do conteúdo principal</h2><ul class="report-list">'+Object.entries(v8.priorityWords).map(([p,n])=>'<li><a href="/'+esc(p.replace(/index\.html$/,''))+'">'+esc(p.replace(/index\.html$/,'')||'Página inicial')+'</a> — '+n+' palavras</li>').join('')+'</ul><h2>Dados técnicos adicionais</h2><p>'+v8.totalMediaBytes+' bytes de mídia; '+v8.sitemapImageEntries+' referências no sitemap de imagens. A contagem de palavras é uma métrica editorial, não um fator de ranqueamento.</p><p><a href="/painel-seo/auditoria.json">Baixar relatório JSON</a></p>';
-fs.writeFileSync(path.join(dash,'index.html'),dashboard.replace('</main>',countsHtml+'</main>'));
+fs.writeFileSync(path.join(dash,'index.html'),dashboard.replace('</main>',countsHtml+'<h2>Áreas de conhecimento — V9</h2><ul class="report-list">'+Object.entries(v9.areaWords).map(([p,n])=>'<li><a href="/'+esc(p.replace(/index\.html$/,''))+'">'+esc(p.replace(/index\.html$/,''))+'</a> — '+n+' palavras</li>').join('')+'</ul><p><a href="/universidades/">Universidades e faculdades</a> — '+v9.universityWords+' palavras; '+v9.universities+' instituições com referências oficiais.</p></main>'));
 fs.writeFileSync(path.join(dash,'auditoria.json'),JSON.stringify(report,null,2));
 console.log('SEO_AUDIT '+JSON.stringify(report));
 if(audit.invalidJsonLd.length)throw new Error('JSON-LD inválido após enriquecimento');
