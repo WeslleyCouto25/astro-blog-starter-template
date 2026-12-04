@@ -1,0 +1,44 @@
+## O que a assessoria pode fazer durante a escrita do relatório
+A orientação de relatório de estágio é um acompanhamento voltado à organização da produção acadêmica do estudante. O ponto de partida são as experiências efetivamente realizadas, o manual da instituição, os objetivos formativos e as dúvidas que surgiram durante o estágio. O atendimento pode ocorrer em momentos diferentes do percurso. Há quem precise compreender o formato do documento antes de começar, quem tenha registros dispersos e quem já tenha recebido uma devolutiva do professor. Essas situações pedem intervenções diferentes.
+
+O nome Relatório Estágio Pronto comunica prontidão para orientar. Não significa fornecimento de um texto de autoria de terceiros para entrega como se fosse do estudante. O trabalho de escrita envolve decisões sobre o que descrever, como relacionar as atividades à formação e quais evidências podem ser compartilhadas. O estudante participa dessas decisões e mantém a responsabilidade por sua produção. O serviço deve respeitar as regras da instituição sobre apoio externo, revisão e autoria.
+
+A proposta é organizar o acompanhamento em etapas verificáveis. Antes de falar em quantidade de páginas, é necessário compreender o que o professor solicitou e qual material o estudante possui.
+
+## Primeira etapa: diagnóstico do relatório e do material disponível
+No contato inicial, informe sua graduação, a etapa de estágio, o prazo previsto e a principal dificuldade. O formulário do portal foi organizado para receber uma descrição geral. Não solicite a criação de dados de frequência, assinaturas ou registros de atividades inexistentes. Não encaminhe documentos com informações pessoais de terceiros, prontuários ou materiais internos de acesso restrito. Se houver uma exigência documental, procure o canal institucional responsável pela emissão ou correção.
+
+A avaliação de escopo pode identificar se a dificuldade está na estrutura, na análise crítica, na revisão de um rascunho ou na compreensão dos comentários do orientador. Um estudante de Pedagogia que precisa separar observação de regência terá necessidades distintas de um estudante de Engenharia que precisa explicar a participação em uma atividade técnica. A avaliação inicial não exige a adoção de um modelo único. É preciso conhecer a área e o tipo de experiência antes de propor uma organização.
+
+Ao final dessa etapa, o objetivo é descrever o que poderá ser trabalhado, quais perguntas ainda precisam ser encaminhadas ao professor e o que deverá ser produzido pelo estudante. Se a solicitação não puder ser atendida de modo compatível com as regras acadêmicas, ela deve ser recusada.
+
+## Segunda etapa: planejamento de escrita orientado pelo manual
+O planejamento começa pela leitura das exigências institucionais. Identifique elementos obrigatórios, critérios de avaliação e prazo. Uma orientação pode ajudar a converter essas exigências em tarefas menores: caracterizar o campo, separar registros por objetivo, escrever a análise, revisar a introdução, concluir a reflexão e conferir referências. A ordem de execução das tarefas não precisa ser a mesma ordem dos capítulos.
+
+Um relatório que depende de esclarecimento do supervisor pode começar pelas seções cujas informações já foram confirmadas. Se a instituição exige documentos específicos, reserve uma tarefa para solicitá-los pelos meios oficiais. O roteiro de escrita não substitui a ficha de frequência, o termo de compromisso ou a avaliação. Quando há dúvida sobre a autenticidade ou validade de um registro, a assessoria não realiza alterações por conta própria.
+
+O [cronograma de escrita](/cronograma-relatorio-estagio/) e o [checklist](/checklist/) são recursos gratuitos para organizar esse trabalho. O planejamento personalizado pode considerar o tempo que você dispõe, o volume de registros e os comentários acadêmicos existentes. Nenhuma aprovação ou prazo imediato é prometido.
+
+## Terceira etapa: discussão das atividades e desenvolvimento da análise
+Um problema comum ocorre quando o estudante tem muitas anotações, porém não consegue explicar sua relação com os objetivos. A orientação pode trabalhar com perguntas: qual era a finalidade da atividade? O que foi efetivamente observado ou realizado? Qual foi o papel do estudante? Qual conceito ajuda a interpretar a situação? Quais informações ainda precisam ser confirmadas? As respostas dão base ao texto produzido pelo próprio aluno.
+
+Considere uma situação hipotética de um estágio em Administração. O estudante acompanhou uma rotina de recebimento de solicitações e precisa relatar a experiência. A orientação pode ajudá-lo a separar o fluxo observado, a própria tarefa, as verificações conduzidas pelo responsável e uma questão de aprendizagem. Se não existem dados de tempo, custo ou erro, o texto deve evitar percentuais inventados. Em Pedagogia, uma discussão semelhante pode partir da relação entre uma proposta didática e as intervenções observadas, respeitando a privacidade das crianças.
+
+A análise não se reduz a afirmar que uma atividade foi importante. É necessário explicar por que ela interessa à formação, quais decisões estavam presentes e quais limites cercam a interpretação. A leitura de uma referência pertinente pode enriquecer a reflexão, desde que seja realizada pelo estudante. O [guia de análise crítica](/analise-critica-estagio/) oferece um método para iniciar essa etapa.
+
+## Quarta etapa: revisão, comentários e retorno do professor
+A revisão ocorre sobre trechos redigidos pelo estudante. Dependendo do escopo contratado e das regras da instituição, pode incluir organização, clareza, coerência e apresentação formal. Um comentário sobre falta de conexão entre objetivos e conclusão pode levar o estudante a conferir se cada objetivo foi discutido no desenvolvimento. Uma dúvida sobre citações pode levar à conferência das fontes. O acompanhamento deve preservar a autoria e não substituir a avaliação acadêmica.
+
+Se houve devolutiva do docente, organize os comentários por tema. Em vez de simplesmente alterar o documento inteiro, identifique cada questão, o trecho correspondente e a ação que pode responder ao comentário. Se a orientação for ambígua, formule perguntas ao professor. O contato direto de um prestador externo com o docente somente pode ocorrer com autorização do estudante e aceite do profissional, seguindo as regras da instituição. A assessoria não atua como representante acadêmico nem negocia notas.
+
+O [guia de revisão após devolutiva](/devolutiva-professor-estagio/) apresenta uma maneira de registrar as alterações e as dúvidas pendentes. Preserve versões do texto para acompanhar a evolução da escrita. Uma revisão útil torna as mudanças compreensíveis para quem produziu o trabalho.
+
+## O que está incluído no orçamento e quais são os limites
+A contratação deve especificar o tipo de acompanhamento, os materiais de referência, a forma de comunicação, o prazo combinado e os limites da revisão. Uma conversa de planejamento não tem o mesmo escopo de vários encontros de orientação ou de uma leitura crítica de um rascunho extenso. O orçamento precisa refletir essas diferenças. Nesta versão do portal, não há tabela de valores nem pagamento automático; a solicitação será usada para avaliar o tipo de serviço pretendido.
+
+A orientação acadêmica externa é distinta dos serviços de agente de integração previstos na [Lei do Estágio](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/lei/l11788.htm), que não podem ser cobrados dos estudantes. Não são comercializadas vagas, horas, fichas, assinaturas, certificações ou atividades fictícias. Os documentos formais devem ser emitidos e confirmados pelos responsáveis. Caso a instituição não admita determinado apoio externo, essa restrição deve ser respeitada.
+
+Antes de solicitar um atendimento, compare suas necessidades com os recursos gratuitos do portal. Se a dificuldade é entender o formato, comece pela estrutura do relatório. Se a dificuldade é organizar fatos, utilize o diário de campo. Se a dúvida envolve documentos, consulte o guia jurídico e os responsáveis institucionais. O acompanhamento pode ser solicitado quando houver uma necessidade específica de orientação ou revisão da produção própria.
+
+## O que o aluno pode conferir ao terminar cada encontro
+Ao concluir um encontro de orientação, registre a questão discutida, a decisão que tomou sobre seu texto e a tarefa que ainda precisa executar. Se o atendimento levantou dúvidas sobre a caracterização do campo, por exemplo, anote quais informações precisam ser confirmadas pelo supervisor. Se a discussão tratou da fundamentação teórica, identifique a leitura que você fará antes de redigir o próximo trecho. Esse registro evita confundir uma conversa de planejamento com a conclusão de uma etapa. Também facilita a avaliação do que foi efetivamente trabalhado no serviço contratado.
