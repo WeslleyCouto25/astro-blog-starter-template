@@ -2,5 +2,5 @@ services:
   - type: web
     name: relatorio-estagio-pronto
     runtime: static
-    buildCommand: pip install -r requirements.txt && python3 build.py
+    buildCommand: pip install -r requirements.txt && REP_PRODUCTION=1 python3 build.py
     staticPublishPath: ./public
