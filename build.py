@@ -1,7 +1,7 @@
 from pathlib import Path
 from html import escape as e
 import json, shutil
-ROOT=Path(__file__).parent; OUT=ROOT/'public'; OUT.mkdir(exist_ok=True)
+ROOT=Path(__file__).parent; OUT=ROOT/'public'; shutil.rmtree(OUT,ignore_errors=True); OUT.mkdir(exist_ok=True)
 BASE='https://relatorioestagiopronto.com.br'; NAME='Relatório Estágio Pronto'; WHATS='5541985015756'; PRICE_BASE='R$ 600'; PRICE_FULL='R$ 700'
 # Each entry is an original editorial page with a distinct purpose.
 PAGES=[
@@ -102,3 +102,6 @@ urls=[BASE+'/']+[BASE+link(p[0]) for p in PAGES]+[BASE+'/contato/',BASE+'/mapa-d
 from finalize import finalize
 finalize(OUT,PAGES,BASE)
 print(f'{len(urls)+2} public pages, account and 404 generated')
+
+from commercial import apply
+apply(OUT)
