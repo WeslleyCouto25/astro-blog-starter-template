@@ -117,3 +117,6 @@ update_atendimento(OUT)
 
 from expansao import apply as expand_pages
 expand_pages(OUT)
+
+from design import apply as apply_design
+apply_design(OUT)
