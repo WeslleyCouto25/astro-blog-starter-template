@@ -105,3 +105,6 @@ print(f'{len(urls)+2} public pages, account and 404 generated')
 
 from commercial import apply
 apply(OUT)
+
+from compliance import apply as apply_compliance
+apply_compliance(OUT)
