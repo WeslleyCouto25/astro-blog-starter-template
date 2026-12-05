@@ -63,4 +63,100 @@ def apply(out):
                     for script in s.select('script[type="application/ld+json"]'):
                         script.string = script.string.replace('/assets/' + name, '/assets/' + replacement)
         f.write_text(str(s), encoding='utf-8')
+    verify_seo(out)
     print('Performance:', bundle, 'inline CSS na home, uma folha nas páginas internas, imagens responsivas')
+
+
+def verify_seo(out):
+    import json
+    import struct
+    import xml.etree.ElementTree as ET
+    from urllib.parse import urlsplit
+
+    base = 'https://relatorioestagiopronto.com.br'
+    ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+    urls = [n.text for n in ET.parse(out / 'sitemap.xml').findall('s:url/s:loc', ns)]
+    assert len(urls) >= 80 and len(urls) == len(set(urls)), 'Sitemap incompleto ou duplicado'
+    robots = (out / 'robots.txt').read_text()
+    assert f'Sitemap: {base}/sitemap.xml' in robots
+    assert not re.search(r'^\s*Disallow:\s*/\s*$', robots, re.M)
+    icon = (out / 'assets/favicon.png').read_bytes()
+    assert icon[:8] == b'\x89PNG\r\n\x1a\n'
+    width, height = struct.unpack('>II', icon[16:24])
+    assert width == height and width >= 48
+    counts = {'Article': 0, 'Service': 0, 'BreadcrumbList': 0}
+    titles, descriptions = set(), set()
+    def local_file(url):
+        path = urlsplit(url).path
+        target = out / path.lstrip('/')
+        return target / 'index.html' if path.endswith('/') else target
+    for url in urls:
+        assert url.startswith(base + '/'), url
+        file = local_file(url)
+        soup = BeautifulSoup(file.read_text(encoding='utf-8'), 'html.parser')
+        assert len(soup.select('h1')) == 1, url
+        canonical = soup.select('link[rel=canonical]')
+        assert len(canonical) == 1 and canonical[0]['href'] == url, url
+        directives = soup.select('meta[name=robots]')
+        assert len(directives) == 1 and 'noindex' not in directives[0]['content'] and 'nofollow' not in directives[0]['content'], url
+        title = soup.title.get_text(strip=True)
+        desc = soup.select_one('meta[name=description]')['content'].strip()
+        assert title and title not in titles and desc and desc not in descriptions, url
+        titles.add(title)
+        descriptions.add(desc)
+        assert soup.select_one('link[rel=icon]')['href'] == '/assets/favicon.png', url
+        assert soup.select_one('meta[property="og:url"]')['content'] == url, url
+        assert soup.select_one('meta[property="og:image"]') and soup.select_one('meta[name="twitter:card"]'), url
+        scripts = soup.select('script[type="application/ld+json"]')
+        assert len(scripts) == 1, url
+        data = json.loads(scripts[0].string)
+        graph = data['@graph']
+        ids = {item.get('@id') for item in graph}
+        by_type = {item['@type']: item for item in graph}
+        for required in ('Organization', 'WebSite'):
+            assert required in by_type, (url, required)
+        page = next(item for item in graph if item.get('@id') == url + '#page')
+        assert page['url'] == url
+        org = by_type['Organization']
+        logo = org['logo']
+        if isinstance(logo, dict) and logo.get('url') == base + '/assets/icon-brand.webp':
+            logo.update({'width': 192, 'height': 192})
+        for typ in counts:
+            if typ in by_type:
+                counts[typ] += 1
+        if url != base + '/':
+            assert 'BreadcrumbList' in by_type, url
+        if 'Article' in by_type:
+            article = by_type['Article']
+            assert all(article.get(k) for k in ('headline', 'image', 'author', 'publisher', 'mainEntityOfPage')), url
+        if 'Service' in by_type:
+            service = by_type['Service']
+            service['mainEntityOfPage'] = {'@id': page['@id']}
+            if 'Article' not in by_type:
+                page['mainEntity'] = {'@id': service['@id']}
+            else:
+                page['about'] = {'@id': service['@id']}
+            if url != base + '/projetos-de-extensao/':
+                offers = service['hasOfferCatalog']['itemListElement']
+                assert {x['priceSpecification']['minPrice'] for x in offers} == {600, 700}, url
+        def inspect(value):
+            if isinstance(value, dict):
+                if set(value) == {'@id'}:
+                    assert value['@id'] in ids, (url, value)
+                for item in value.values():
+                    inspect(item)
+            elif isinstance(value, list):
+                for item in value:
+                    inspect(item)
+            elif isinstance(value, str) and value.startswith(base + '/'):
+                assert local_file(value).is_file(), (url, value)
+        inspect(data)
+        for image in soup.select('img[src]'):
+            assert image.has_attr('alt'), url
+            for source in image.get('srcset', '').split(','):
+                if source.strip():
+                    assert local_file(source.strip().split()[0]).is_file(), (url, source)
+        scripts[0].string = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
+        file.write_text(str(soup), encoding='utf-8')
+    assert counts['BreadcrumbList'] == len(urls) - 1
+    print('SEO verificado:', len(urls), 'URLs, favicon', f'{width}x{height}', counts, 'canonical, metadados e referencias JSON-LD validos')
