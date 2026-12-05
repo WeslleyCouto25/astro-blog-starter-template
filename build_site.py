@@ -1,0 +1,914 @@
+from pathlib import Path
+import html
+import json
+import re
+import shutil
+
+ROOT = Path(__file__).resolve().parent
+DIST = ROOT / "dist"
+BASE = "https://comprartccemonografia.com.br"
+PHONE = "5541985015076"
+PHONE_LABEL = "+55 (41) 98501-5076"
+WHATSAPP = "https://wa.me/" + PHONE + "?text=Ol%C3%A1%2C%20quero%20solicitar%20um%20or%C3%A7amento%20de%20apoio%20acad%C3%AAmico."
+ALT_PHONE = "5521981947387"
+ALT_PHONE_LABEL = "+55 (21) 98194-7387"
+ALT_WHATSAPP = "https://wa.me/" + ALT_PHONE + "?text=Ol%C3%A1%2C%20quero%20solicitar%20um%20or%C3%A7amento%20de%20apoio%20acad%C3%AAmico."
+CONTACT_HOURS = "Atendimento on-line pelo WhatsApp."
+ORG_NAME = "Comprar TCC e Monografia"
+
+SERVICES = [
+    {
+        "slug": "orientacao-de-tcc",
+        "name": "Orientação acadêmica",
+        "short": "Apoio para planejar o projeto, delimitar o tema e relacionar pergunta, objetivos e método.",
+        "path": "/servicos/orientacao-de-tcc/",
+        "description": "Orientação acadêmica para delimitar tema, organizar problema e objetivos e planejar etapas de TCC e monografia. O estudante conduz a pesquisa e escreve o trabalho.",
+        "blocks": [
+            ("h2", "Comece por uma pergunta que possa ser pesquisada"),
+            ("p", "Uma ideia inicial costuma reunir muitos assuntos. A orientação ajuda a reduzir o recorte, formular uma pergunta clara e verificar se há fontes acessíveis para responder a ela dentro do prazo do curso."),
+            ("p", "O trabalho considera o roteiro da instituição, as observações do orientador e o que você já produziu. A partir disso, são discutidas opções para objetivos, justificativa, referencial e método."),
+            ("h2", "O que pode entrar no acompanhamento"),
+            ("list", [
+                "Delimitação do tema, do período, do grupo ou das fontes.",
+                "Relação entre problema, objetivo geral e objetivos específicos.",
+                "Planejamento de leituras, coleta de dados e redação.",
+                "Discussão sobre viabilidade, acesso a fontes e limites do recorte.",
+                "Organização de um cronograma compatível com as etapas restantes."
+            ]),
+            ("h2", "Materiais que ajudam na primeira conversa"),
+            ("p", "Envie as instruções do curso, o projeto ou texto que já existe, a data de entrega e os comentários recebidos. Se o tema ainda estiver em aberto, apresente os assuntos que despertaram seu interesse e as fontes a que você tem acesso."),
+            ("callout", "Autoria preservada", "A orientação explica opções e registra próximos passos. A pesquisa, as decisões acadêmicas e a redação da versão entregue ficam com o estudante."),
+            ("h2", "Quando procurar orientação"),
+            ("p", "O apoio pode ser útil no início do projeto, quando o tema ficou amplo, quando os objetivos parecem desconectados do método ou quando você precisa reorganizar etapas após uma devolutiva do orientador. [Veja como funciona o atendimento]( /como-funciona/ ).")
+        ],
+        "faq": [
+            ("Vocês escolhem o tema por mim?", "A equipe conversa sobre opções e critérios. A decisão do tema precisa considerar seu interesse, as regras do curso e as fontes que você consegue consultar."),
+            ("Posso pedir ajuda depois de começar a escrever?", "Sim. Envie a versão atual e as observações do orientador para delimitar o que precisa de orientação."),
+            ("Vocês escrevem ou entregam o TCC?", "Não. O serviço é de orientação. O estudante pesquisa, escreve e apresenta o próprio trabalho.")
+        ]
+    },
+    {
+        "slug": "revisao-academica",
+        "name": "Revisão de texto acadêmico",
+        "short": "Leitura de gramática, pontuação, coesão e clareza, com decisões de conteúdo mantidas pelo autor.",
+        "path": "/servicos/revisao-academica/",
+        "description": "Revisão de texto acadêmico para TCC, monografia e artigo, com foco em gramática, pontuação, coesão e clareza textual.",
+        "blocks": [
+            ("h2", "Uma leitura cuidadosa começa pelo escopo"),
+            ("p", "Antes da revisão, definimos o tipo de leitura necessário. Um arquivo pode pedir correções gramaticais e de pontuação; outro pode precisar de comentários sobre a organização dos parágrafos, a transição entre seções e a clareza das frases."),
+            ("p", "A leitura considera o material que você escreveu, o estágio do trabalho e as regras da instituição. Comentários sobre conteúdo são apresentados como questões para o autor avaliar, sem substituir escolhas do estudante nem a orientação do curso."),
+            ("h2", "Pontos que podem ser conferidos"),
+            ("list", [
+                "Ortografia, acentuação, pontuação e concordância.",
+                "Fluidez, clareza das frases e repetição de termos.",
+                "Coesão entre parágrafos e transições entre seções.",
+                "Padronização de siglas, termos e títulos.",
+                "Trechos que pedem fonte, definição ou explicação adicional."
+            ]),
+            ("h2", "Como preparar o arquivo"),
+            ("p", "Envie o documento editável, o manual do curso e o prazo. Se houver comentários do orientador, inclua-os junto da versão atual. Informe se você prefere receber marcações no próprio arquivo ou uma lista de observações, caso essa opção esteja disponível no escopo combinado."),
+            ("callout", "Conteúdo continua sob sua responsabilidade", "A revisão melhora a apresentação do texto. O autor confere cada alteração e responde pelo argumento, pelas fontes e pelas conclusões."),
+            ("h2", "Revisão textual e orientação são trabalhos diferentes"),
+            ("p", "A revisão trata da leitura e da apresentação do texto. Dúvidas sobre recorte, método, objetivos ou interpretação podem pedir uma conversa de [orientação acadêmica](/servicos/orientacao-de-tcc/). A equipe explica o escopo antes do início.")
+        ],
+        "faq": [
+            ("A revisão garante aprovação?", "Não existe promessa de nota ou aprovação. A avaliação é feita pela instituição e pela banca, conforme seus critérios."),
+            ("Vocês reescrevem os argumentos?", "As sugestões ficam para a avaliação do autor. Mudanças de argumento e conclusão precisam ser decididas por quem assina o trabalho."),
+            ("Posso enviar somente um capítulo?", "Sim. O escopo pode abranger um trecho ou o documento completo, conforme prazo e necessidade.")
+        ]
+    },
+    {
+        "slug": "normalizacao-abnt",
+        "name": "Normalização e formatação acadêmica",
+        "short": "Conferência da apresentação, das citações e das referências com base no manual do curso.",
+        "path": "/servicos/normalizacao-abnt/",
+        "description": "Apoio de formatação ABNT e normalização acadêmica para TCC, monografia e artigo, conforme o manual da instituição.",
+        "blocks": [
+            ("h2", "O manual da instituição vem primeiro"),
+            ("p", "Cursos e programas podem adotar instruções próprias para além das normas técnicas. Por isso, a normalização começa com a leitura do manual da instituição e das orientações do professor. O serviço segue os materiais que você envia e confirma o escopo antes do início."),
+            ("h2", "Elementos que podem ser conferidos"),
+            ("list", [
+                "Estrutura do trabalho e elementos pré-textuais.",
+                "Hierarquia de títulos, seções e sumário.",
+                "Apresentação de citações diretas e indiretas.",
+                "Lista de referências e consistência entre citação e referência.",
+                "Legendas, fontes e chamada de tabelas e figuras.",
+                "Paginação, margens e demais definições do guia do curso."
+            ]),
+            ("h2", "O que enviar"),
+            ("p", "Encaminhe o arquivo editável, o manual da instituição e a lista de exigências mais recente. Se o professor solicitou ajustes específicos, inclua essa devolutiva. A equipe verifica a apresentação e registra os pontos que precisam de decisão do autor."),
+            ("callout", "Uma conferência, não uma certificação institucional", "A versão final deve ser conferida pelo estudante e pelo orientador. A faculdade pode atualizar seu manual ou adotar regras próprias."),
+            ("h2", "Citações e referências precisam conversar"),
+            ("p", "Uma lista de referências bem apresentada não resolve citações sem fonte ou trechos cuja origem não está identificada. O autor deve conferir se cada citação corresponde à obra consultada e se os dados bibliográficos estão corretos. Para apoio de leitura, veja também o guia sobre [organização de referências](/artigos/como-organizar-referencias/).")
+        ],
+        "faq": [
+            ("Vocês formatam por qualquer padrão?", "O atendimento pode seguir ABNT ou outro padrão solicitado, desde que o manual e o escopo sejam enviados antes da análise."),
+            ("A instituição usa regras próprias. Vocês seguem?", "Sim. Envie o guia oficial do curso para que a conferência use as instruções aplicáveis ao seu trabalho."),
+            ("Vocês conferem se todas as fontes existem?", "A conferência bibliográfica depende dos dados e dos materiais enviados. O autor precisa validar a correspondência com as obras que realmente consultou.")
+        ]
+    },
+    {
+        "slug": "metodologia-e-analise",
+        "name": "Metodologia e apoio à análise",
+        "short": "Apoio didático para escolher procedimentos, organizar informações e compreender os próprios dados.",
+        "path": "/servicos/metodologia-e-analise/",
+        "description": "Apoio didático em metodologia de pesquisa, organização de dados e leitura de resultados para TCC e monografia.",
+        "blocks": [
+            ("h2", "Relacione a pergunta ao procedimento"),
+            ("p", "O método descreve como a pesquisa foi conduzida. Para escolher os procedimentos, o estudante precisa considerar a pergunta, os objetivos, as fontes disponíveis, o prazo e as exigências do curso. O atendimento ajuda a compreender essas relações antes de iniciar ou reorganizar a coleta."),
+            ("h2", "Assuntos que podem ser trabalhados"),
+            ("list", [
+                "Diferenças entre abordagens qualitativas, quantitativas e combinadas.",
+                "Critérios para seleção de documentos, participantes ou observações.",
+                "Organização de variáveis, categorias, planilhas e registros.",
+                "Noções de estatística descritiva e leitura de tabelas.",
+                "Limites de interpretação e apresentação dos resultados."
+            ]),
+            ("h2", "Apoio para estudantes que já têm dados"),
+            ("p", "Se a coleta já ocorreu, compartilhe o instrumento, a planilha sem dados identificáveis de participantes e as instruções do curso. A conversa pode ajudar a organizar variáveis, conferir valores ausentes e entender quais descrições respondem aos objetivos."),
+            ("callout", "Integridade dos dados", "Não fabricamos observações, respostas, fontes ou resultados. O estudante acompanha as escolhas analíticas e explica no próprio trabalho como os dados foram produzidos e interpretados."),
+            ("h2", "O que fica com o pesquisador"),
+            ("p", "A autorização ética, o acesso aos dados, a validação dos registros, a interpretação e a redação dos resultados dependem do estudante e das regras do programa. Quando a dúvida envolve o desenho do projeto, pode ser útil combinar este serviço com a [orientação acadêmica](/servicos/orientacao-de-tcc/).")
+        ],
+        "faq": [
+            ("Vocês fazem análise estatística completa para eu entregar?", "O serviço oferece apoio didático e orientação sobre procedimentos e leitura de dados. O estudante acompanha as decisões e responde pela análise apresentada."),
+            ("Posso enviar uma planilha com dados pessoais?", "Envie apenas o necessário e remova nomes, documentos e outros identificadores. A instituição pode exigir medidas adicionais de proteção."),
+            ("Vocês criam dados para preencher a pesquisa?", "Não. Os dados precisam corresponder ao processo de pesquisa realmente realizado.")
+        ]
+    }
+]
+
+ARTICLES = [
+    {
+        "slug": "como-escolher-tema-de-tcc", "category": "Planejamento",
+        "title": "Como escolher e delimitar um tema de TCC",
+        "description": "Um roteiro prático para sair de um assunto amplo e chegar a uma pergunta de pesquisa viável.",
+        "intro": "Escolher um tema fica mais simples quando você separa interesse, recorte, pergunta e viabilidade em decisões próprias.",
+        "blocks": [
+            ("p", "Um assunto amplo reúne muitos recortes possíveis. Para transformá-lo em pesquisa, você precisa especificar o que pretende observar, em qual contexto e com quais fontes. O tema pode mudar durante a leitura inicial; a pergunta e o plano devem ganhar contorno antes da coleta."),
+            ("h2", "1. Liste assuntos que você consegue explicar"),
+            ("p", "Anote temas discutidos no curso, em leituras, no trabalho ou em experiências que despertaram curiosidade. Para cada assunto, escreva uma frase sobre o que deseja compreender. Se a ideia ficar abstrata, registre um exemplo concreto que ajude a situar o problema."),
+            ("h2", "2. Escolha um recorte"),
+            ("p", "Pergunte qual fenômeno será estudado, em que período, em qual contexto e por meio de quais fontes. Um recorte pode se concentrar em um grupo, conjunto de documentos, local, prática ou intervalo temporal. Cada limite ajuda a dimensionar o trabalho."),
+            ("h2", "3. Formule uma pergunta investigável"),
+            ("p", "A pergunta precisa ser compreensível e possível de responder com os recursos disponíveis. Evite formular uma conclusão como pergunta. Verifique se as fontes podem ser consultadas, se a instituição permite o procedimento e se há tempo para a coleta e a análise."),
+            ("callout", "Exemplo de refinamento", "“Tecnologia na educação” nomeia uma área ampla. Uma pesquisa precisa indicar qual ferramenta ou prática será observada, em que contexto e a partir de quais registros. O recorte final depende das fontes a que o estudante tem acesso."),
+            ("h2", "4. Confira o acesso às fontes"),
+            ("p", "Antes de fechar o tema, verifique se os documentos, dados ou participantes estão disponíveis. Pesquisas com pessoas podem pedir autorização ética e aprovação institucional. Esses prazos precisam entrar no planejamento desde o início."),
+            ("h2", "5. Compare pergunta, objetivos e método"),
+            ("p", "O objetivo geral descreve o que a pesquisa fará para responder à pergunta. Os objetivos específicos dividem esse percurso em tarefas observáveis. O método explica quais procedimentos serão usados. Se cada parte aponta para um assunto diferente, revise o recorte."),
+            ("h2", "Lista de conferência"),
+            ("list", [
+                "Consigo explicar o tema em uma frase?",
+                "Sei quais fontes vou consultar e como acessá-las?",
+                "A pergunta cabe no prazo e nas regras do curso?",
+                "Os objetivos ajudam a responder à pergunta?",
+                "Consigo explicar por que o método serve ao problema?"
+            ]),
+            ("p", "A escolha pode amadurecer após as primeiras leituras. Registre as alterações e converse com o orientador antes de mudar o escopo do projeto. Para organizar essa etapa, conheça a [orientação acadêmica](/servicos/orientacao-de-tcc/).")
+        ]
+    },
+    {
+        "slug": "estrutura-de-tcc", "category": "Estrutura",
+        "title": "Estrutura de TCC: o que cada seção precisa explicar",
+        "description": "Veja a função da introdução, do referencial, do método, dos resultados e das considerações finais.",
+        "intro": "As seções ajudam o leitor a acompanhar a pergunta de pesquisa, o percurso do estudo e o alcance das conclusões.",
+        "blocks": [
+            ("p", "A estrutura varia conforme o curso, o tipo de estudo e o manual institucional. Consulte as instruções do orientador antes de usar um modelo genérico. O roteiro abaixo descreve a função de partes frequentes em trabalhos de conclusão."),
+            ("h2", "Elementos pré-textuais"),
+            ("p", "Capa, folha de rosto, resumo, listas e sumário identificam o documento e ajudam a navegar pelo conteúdo. A instituição define quais itens são exigidos e como devem ser apresentados."),
+            ("h2", "Introdução"),
+            ("p", "A introdução situa o tema e o recorte, apresenta o problema, registra os objetivos e explica a justificativa do estudo. O texto pode indicar a organização do trabalho. Cada parte precisa corresponder ao projeto que será desenvolvido."),
+            ("h2", "Referencial teórico"),
+            ("p", "O referencial reúne conceitos e pesquisas usados para interpretar o problema. O texto precisa comparar ideias, explicar definições e apontar como as fontes ajudam a responder à pergunta. Uma sequência de citações sem relação entre si não substitui a exposição do argumento."),
+            ("h2", "Metodologia"),
+            ("p", "A metodologia descreve o desenho da pesquisa, as fontes ou participantes, os critérios de seleção e os procedimentos de produção e análise. Registre o que foi realizado com precisão, incluindo mudanças de percurso e limites que afetam a leitura dos resultados."),
+            ("h2", "Resultados e discussão"),
+            ("p", "Os resultados apresentam o material encontrado ou produzido. A discussão interpreta esse material à luz da pergunta, dos objetivos e das fontes consultadas. Tabelas e figuras precisam de título, identificação da fonte e explicação no texto."),
+            ("h2", "Considerações finais"),
+            ("p", "Retome a pergunta e os objetivos, sintetize os principais achados e delimite o que o estudo não conseguiu responder. Evite apresentar dados novos sem análise ou ampliar conclusões para além do material pesquisado."),
+            ("h2", "Referências, apêndices e anexos"),
+            ("p", "As referências identificam as obras citadas. Apêndices reúnem materiais elaborados pelo autor; anexos podem apresentar documentos de terceiros usados na pesquisa. Confira o manual para saber quando cada elemento é apropriado."),
+            ("callout", "Conferência final", "Compare a estrutura com o guia atualizado do curso e verifique se a pergunta aparece ligada aos objetivos, ao método, aos resultados e às conclusões."),
+            ("p", "Para a apresentação do documento, consulte o serviço de [normalização acadêmica](/servicos/normalizacao-abnt/).")
+        ]
+    },
+    {
+        "slug": "projeto-de-pesquisa", "category": "Projeto",
+        "title": "Projeto de pesquisa: problema, objetivos e método",
+        "description": "Como organizar problema, objetivos, justificativa e método em um projeto acadêmico coerente.",
+        "intro": "Um projeto explica o que será investigado, por que a questão importa e como o estudo será conduzido.",
+        "blocks": [
+            ("p", "O projeto de pesquisa transforma uma ideia inicial em um plano que pode ser discutido com o orientador e avaliado pela instituição. A forma e os itens obrigatórios variam; use o roteiro do curso como referência principal."),
+            ("h2", "Problema e pergunta"),
+            ("p", "O problema descreve a situação que motiva a pesquisa. A pergunta define o que o estudo pretende compreender. Um recorte claro ajuda a limitar tema, fontes e período; uma questão ampla pode gerar objetivos e métodos difíceis de cumprir."),
+            ("h2", "Objetivos"),
+            ("p", "O objetivo geral apresenta a ação central da pesquisa. Os objetivos específicos descrevem etapas necessárias para chegar a esse resultado. Use verbos que expressem ações observáveis e confira se cada etapa aparece no método."),
+            ("h2", "Justificativa"),
+            ("p", "A justificativa explica por que a questão merece investigação dentro do curso ou da área. Ela pode apresentar o contexto, o problema prático ou teórico e a contribuição esperada, sem prometer efeitos que a pesquisa não pode comprovar."),
+            ("h2", "Referencial e método"),
+            ("p", "O referencial delimita os conceitos e estudos que ajudam a interpretar o problema. O método descreve fontes, critérios de seleção, procedimentos e forma de análise. Escolher uma técnica sem relacioná-la à pergunta deixa o projeto difícil de avaliar."),
+            ("h2", "Cronograma e viabilidade"),
+            ("p", "Distribua leitura, autorizações, coleta, análise, redação e revisão em etapas. Inclua prazos institucionais e tempo para ajustes. Se alguma etapa depende de terceiros, considere essa dependência ao planejar a data de entrega."),
+            ("callout", "Antes de enviar ao orientador", "Confira se problema, objetivo geral, objetivos específicos e método tratam do mesmo recorte. Anexe o roteiro oficial e identifique as decisões que ainda estão em aberto."),
+            ("p", "Se seu projeto ainda está em definição, a página de [orientação de TCC](/servicos/orientacao-de-tcc/) descreve o tipo de suporte oferecido.")
+        ]
+    },
+    {
+        "slug": "cronograma-de-tcc", "category": "Planejamento",
+        "title": "Cronograma de TCC: como distribuir as etapas",
+        "description": "Monte um cronograma de TCC que considere leituras, aprovações, coleta, análise, escrita e revisão.",
+        "intro": "Um cronograma útil mostra as dependências entre etapas e reserva tempo para imprevistos e devolutivas.",
+        "blocks": [
+            ("p", "O cronograma começa pela data real de entrega e pelas regras do curso. Liste o que ainda falta, estime o tempo de cada atividade e identifique quais etapas dependem de autorização, acesso a dados ou retorno de outras pessoas."),
+            ("h2", "Separe o trabalho em atividades observáveis"),
+            ("p", "Em vez de escrever apenas “fazer o TCC”, divida o percurso: finalizar recorte, revisar literatura, preparar instrumento, solicitar autorização, coletar dados, analisar, escrever capítulos, receber devolutiva e fazer ajustes."),
+            ("h2", "Registre dependências"),
+            ("p", "A coleta pode depender de aprovação ética, permissão de acesso ou agenda dos participantes. A redação das considerações finais depende da análise. Marque essas relações no plano para evitar reservar tempo para uma tarefa antes de obter os materiais necessários."),
+            ("h2", "Use entregas intermediárias"),
+            ("p", "Defina produtos menores, como um sumário provisório, uma matriz de leitura, uma versão do método ou um capítulo para revisão. Uma entrega intermediária facilita a conversa com o orientador e mostra quais decisões ainda precisam de resposta."),
+            ("h2", "Reserve tempo para revisar"),
+            ("p", "Guarde uma etapa para leitura completa, conferência de citações, referências, tabelas e formatação. Ajustes finais podem levar mais tempo quando o documento tem muitas seções ou quando o manual institucional define regras específicas."),
+            ("h2", "Atualize o plano quando algo mudar"),
+            ("p", "Se uma fonte ficar indisponível ou a coleta atrasar, registre o que mudou, quais etapas dependem disso e qual alternativa cabe nas regras do curso. Converse com o orientador antes de alterar o desenho da pesquisa."),
+            ("callout", "Modelo simples de tabela", "Atividade | início previsto | conclusão prevista | dependência | situação. Atualize as datas quando receber uma nova orientação ou quando uma etapa terminar."),
+            ("p", "Se precisar rever recorte e etapas, veja o serviço de [orientação acadêmica](/servicos/orientacao-de-tcc/).")
+        ]
+    },
+    {
+        "slug": "como-organizar-referencias", "category": "Normalização",
+        "title": "Como organizar referências de um trabalho acadêmico",
+        "description": "Boas práticas para registrar fontes durante a pesquisa e conferir citações e referências antes da entrega.",
+        "intro": "Anotar os dados bibliográficos no momento da leitura reduz retrabalho e ajuda a manter cada citação ligada à fonte consultada.",
+        "blocks": [
+            ("p", "A lista de referências identifica materiais citados no trabalho. Sua apresentação depende das normas aplicáveis e do manual institucional. O processo mais seguro começa antes da redação final: registre os dados completos de cada fonte enquanto pesquisa."),
+            ("h2", "Guarde a origem de cada ideia"),
+            ("p", "Ao fazer uma anotação, registre autor, título, ano, endereço ou identificador e a página consultada quando houver. Marque se o trecho é uma citação direta, uma paráfrase ou uma observação sua. Essa distinção ajuda a evitar confusão na escrita."),
+            ("h2", "Mantenha uma lista única de fontes"),
+            ("p", "Use uma planilha ou gerenciador bibliográfico para guardar as referências. Evite criar várias listas locais em arquivos diferentes. Inclua um campo de situação, como “lida”, “citada” ou “conferir dados”, para localizar pendências."),
+            ("h2", "Confira a relação entre texto e lista"),
+            ("list", [
+                "Cada citação no texto deve apontar para uma fonte identificável.",
+                "Cada referência listada deve corresponder a material consultado e citado.",
+                "Nomes, datas e títulos precisam ser iguais no texto e na lista.",
+                "Links devem abrir o documento ou a página da fonte, quando aplicável."
+            ]),
+            ("h2", "Não complete dados por suposição"),
+            ("p", "Se um dado bibliográfico estiver ausente, procure a página editorial, o repositório ou o documento original. Não invente número, página, editora ou data para preencher um campo. Registre a pendência e peça orientação quando o padrão do curso não estiver claro."),
+            ("h2", "Use ferramentas com conferência humana"),
+            ("p", "Gerenciadores podem formatar entradas, mas os dados importados podem conter erros. Compare cada registro com a fonte consultada e siga o manual da instituição, que pode trazer exemplos próprios."),
+            ("callout", "Revisão final", "Faça uma passagem só para comparar citações e referências. Depois confira a apresentação conforme as instruções do curso."),
+            ("p", "A página de [normalização acadêmica](/servicos/normalizacao-abnt/) explica o escopo do serviço de formatação.")
+        ]
+    },
+    {
+        "slug": "qualitativa-ou-quantitativa", "category": "Metodologia",
+        "title": "Pesquisa qualitativa ou quantitativa: como escolher",
+        "description": "Entenda a diferença entre objetivos qualitativos e quantitativos e como relacionar abordagem e pergunta de pesquisa.",
+        "intro": "A escolha da abordagem depende do tipo de pergunta, das fontes e dos procedimentos que o estudo consegue realizar.",
+        "blocks": [
+            ("p", "Qualitativa e quantitativa descrevem modos diferentes de produzir e interpretar evidências. A escolha não deve começar pelo programa de computador disponível, mas pela pergunta, pelos objetivos e pelo material que será estudado."),
+            ("h2", "Quando a pergunta busca compreender significados"),
+            ("p", "Uma abordagem qualitativa pode ser adequada quando a pesquisa investiga interpretações, práticas, experiências ou sentidos em documentos, entrevistas ou observações. O projeto precisa definir o material, os critérios de seleção e os passos de análise."),
+            ("h2", "Quando a pergunta descreve medidas ou relações"),
+            ("p", "Uma abordagem quantitativa trabalha com variáveis e registros que podem ser organizados numericamente. O desenho precisa explicar a população ou amostra, a forma de coleta, as medidas e os procedimentos usados para resumir ou comparar os dados."),
+            ("h2", "Combinar abordagens pede integração"),
+            ("p", "Um estudo pode usar dados qualitativos e quantitativos, desde que explique por que os dois materiais são necessários e como serão relacionados. Reunir uma entrevista e uma tabela, sem explicar a função de cada uma, não define por si só um método combinado."),
+            ("h2", "Perguntas para decidir"),
+            ("list", [
+                "Que tipo de resposta a pergunta de pesquisa busca?",
+                "Quais fontes ou dados estão disponíveis?",
+                "Como cada registro será selecionado e analisado?",
+                "O curso exige autorizações ou procedimentos específicos?",
+                "Você consegue explicar os limites da abordagem escolhida?"
+            ]),
+            ("callout", "Escolha coerente", "A abordagem e os procedimentos precisam responder à mesma pergunta. Descreva o percurso com clareza para que o leitor compreenda o que foi feito."),
+            ("p", "Para discutir desenho, dados e procedimentos, consulte o serviço de [metodologia e análise](/servicos/metodologia-e-analise/).")
+        ]
+    }
+]
+
+PAGES = [
+    {
+        "path":"index.html","kind":"home","nav":"home",
+        "title":"Comprar TCC e Monografia | Orçamento, Orientação e ABNT",
+        "description":"Solicite orçamento de orientação, revisão acadêmica, normalização ABNT e apoio metodológico. Faixa orientativa de R$ 10 a R$ 40 por página, conforme o escopo.",
+        "h1":"Orçamento para TCC e monografia.",
+        "intro":"Apoio técnico para você desenvolver o próprio trabalho: orientação acadêmica, revisão textual, normalização e metodologia.",
+        "blocks":[
+            ("h2","Apoio adequado à etapa do trabalho"),
+            ("p","Cada curso tem regras próprias. O atendimento considera o manual da instituição, o prazo, as observações do orientador e o material já produzido. A proposta descreve o escopo e a forma de devolutiva antes do início."),
+            ("h2","Serviços técnicos para pesquisa e escrita"),
+            ("p","O apoio pode envolver delimitação do tema, revisão de texto, normalização acadêmica, organização de referências ou compreensão de procedimentos metodológicos. O serviço é definido conforme a necessidade informada e os documentos enviados."),
+            ("h2","Autoria preservada"),
+            ("p","O estudante conduz a pesquisa, escolhe e confere as fontes, decide como aplicar os comentários e responde pelo documento apresentado. Não há venda de trabalho pronto, fabricação de dados ou promessa de aprovação."),
+            ("h2","Orçamento sem surpresa"),
+            ("p","Como referência inicial, os serviços cobrados por página ficam entre R$ 10 e R$ 40. O valor final depende do tipo de apoio, da extensão, do prazo e das condições do arquivo. A equipe confirma o escopo e o preço antes de iniciar."),
+        ],
+        "faqs":[
+            ("Quanto custa o apoio para TCC?", "As faixas orientativas começam em R$ 10 a R$ 12 por página e podem chegar a R$ 30 a R$ 40, conforme o serviço e o nível de trabalho. O orçamento final é confirmado após a análise do escopo."),
+            ("Vocês vendem um TCC pronto?", "Não. A equipe oferece orientação, revisão, normalização e apoio metodológico. O estudante pesquisa, escreve e apresenta o próprio trabalho."),
+            ("Como recebo um orçamento?", "Informe o tipo de trabalho, a etapa atual, o número aproximado de páginas e o prazo. A equipe confirma o que está incluído e envia o valor antes do início."),
+            ("O atendimento é presencial?", "O atendimento é on-line pelo WhatsApp, para estudantes de todo o Brasil."),
+            ("O preço por página vale para todos os serviços?", "Não necessariamente. A faixa é orientativa para solicitações cobradas por página. A proposta explica o critério usado para cada pedido.")
+        ]
+    },
+    {
+        "path":"servicos/index.html","kind":"services","nav":"services",
+        "title":"Serviços de Apoio Acadêmico | TCC, Revisão, ABNT e Metodologia",
+        "description":"Veja os serviços de orientação de TCC, revisão acadêmica, formatação ABNT e apoio em metodologia e análise de dados.",
+        "h1":"Serviços de apoio acadêmico",
+        "intro":"Escolha o apoio de acordo com a etapa do seu trabalho. O escopo e as condições são explicados antes do início.",
+        "blocks":[
+            ("h2","Qual apoio faz sentido para sua etapa?"),
+            ("p","A descrição abaixo ajuda a identificar o tipo de demanda. Se houver dúvida, envie o arquivo atual e o roteiro do curso pelo WhatsApp. A equipe conversa com você antes de definir uma proposta."),
+            ("h2","Como escolher"),
+            ("list",[
+                "Projeto ainda sem recorte definido: orientação acadêmica.",
+                "Texto já escrito que pede correção e comentários: revisão de texto.",
+                "Documento pronto para conferir apresentação: normalização acadêmica.",
+                "Dúvida sobre fontes, procedimentos ou dados: apoio em metodologia."
+            ]),
+            ("callout","O estudante continua no centro do trabalho","A equipe trabalha com os materiais enviados e explica as devolutivas. Pesquisa, autoria, validação de fontes e apresentação final ficam com o estudante.")
+        ]
+    },
+    {
+        "path":"como-funciona/index.html","kind":"standard","nav":"process",
+        "title":"Como Funciona o Atendimento Acadêmico | Etapas, Escopo e Prazo",
+        "description":"Entenda as etapas do atendimento: conversa inicial, avaliação do material, proposta clara e devolutiva por WhatsApp.",
+        "h1":"Como funciona o atendimento",
+        "intro":"Você explica a necessidade. A equipe avalia o material e combina o escopo antes de iniciar qualquer atividade.",
+        "blocks":[
+            ("steps",[
+                ("1. Envie as informações principais","Conte o curso, o tipo de trabalho, a etapa atual, o prazo e a dúvida que deseja resolver. Envie o manual da instituição e a versão do documento, se houver."),
+                ("2. Avaliação da demanda","A equipe lê as informações para identificar o serviço adequado e confirmar se o pedido está dentro do escopo de orientação, revisão, normalização ou metodologia."),
+                ("3. Proposta antes do início","A proposta descreve atividades, prazo, arquivos necessários e condições. Leia os itens e peça esclarecimentos antes de aceitar."),
+                ("4. Atendimento e devolutiva","A equipe realiza o escopo combinado e envia as orientações pelo canal acordado. Você confere o material e decide como aplicar cada comentário ao próprio trabalho.")
+            ]),
+            ("h2","Informações que ajudam na avaliação"),
+            ("list",[
+                "Tipo de trabalho e curso.",
+                "Manual ou roteiro da instituição.",
+                "Data de entrega e observações do orientador.",
+                "Arquivo atual e indicação da etapa que pede apoio."
+            ]),
+            ("h2","Decisões que permanecem com o estudante"),
+            ("p","Você escolhe as fontes, confere a precisão das informações, aprova as mudanças no próprio texto e responde pela versão enviada à instituição. O atendimento não inclui produção de trabalhos para entrega em nome do estudante."),
+            ("callout","Atendimento pelo WhatsApp","+55 (41) 98501-5076. Envie o prazo, a etapa atual e o tipo de apoio que você procura.")
+        ]
+    },
+    {
+        "path":"artigos/index.html","kind":"articles","nav":"articles",
+        "title":"Guias de TCC, Metodologia e ABNT | Caderno Acadêmico",
+        "description":"Guias práticos sobre escolha do tema, projeto de pesquisa, cronograma, estrutura de TCC, referências e metodologia.",
+        "h1":"Caderno acadêmico",
+        "intro":"Conteúdo de apoio para organizar decisões de pesquisa, escrever com mais clareza e conferir o trabalho antes da entrega."
+    },
+    {
+        "path":"sobre/index.html","kind":"about","nav":"about",
+        "title":"Sobre a Empresa | Comprar TCC e Monografia",
+        "description":"Conheça a proposta de apoio acadêmico, o escopo dos serviços e as informações de atendimento pelo WhatsApp.",
+        "h1":"Apoio acadêmico com escopo definido",
+        "intro":"Atendimento on-line para orientar, revisar e normalizar trabalhos que continuam sendo escritos pelos próprios estudantes.",
+        "blocks":[
+            ("h2","Uma proposta técnica e transparente"),
+            ("p","O atendimento começa pela necessidade apresentada, pelas instruções do curso, pelo prazo e pelo material já produzido. A equipe explica o tipo de apoio indicado, os limites do serviço e a forma de devolutiva antes de iniciar."),
+            ("h2","Serviços oferecidos"),
+            ("p","A empresa atende demandas de orientação de TCC, revisão acadêmica, normalização e apoio metodológico. O escopo é definido antes do início, com explicação sobre os materiais necessários e as atividades previstas."),
+            ("h2","Como a proposta funciona"),
+            ("p","O atendimento usa os materiais enviados pelo estudante e as regras do curso. A equipe pode registrar dúvidas, apontar ajustes e explicar opções. O estudante decide como usar a devolutiva e continua responsável pelo conteúdo apresentado."),
+            ("h2","Transparência sobre autoria"),
+            ("p","A empresa não oferece trabalho pronto para ser apresentado como produção do aluno, não fabrica dados e não promete aprovação. Os serviços têm finalidade de orientação e revisão; o estudante produz e entrega o próprio trabalho."),
+            ("h2","Canal de atendimento"),
+            ("p","O contato é feito pelo WhatsApp, no número +55 (41) 98501-5076. Consulte a [página de contato](/contato/) para iniciar uma conversa e solicitar um orçamento.")
+        ]
+    },
+    {
+        "path":"contato/index.html","kind":"contact","nav":"contact",
+        "title":"Contato e Orçamento | Comprar TCC e Monografia",
+        "description":"Fale pelo WhatsApp sobre curso, prazo e etapa do trabalho. Atendimento on-line em todo o Brasil.",
+        "h1":"Fale com a equipe",
+        "intro":"Envie os detalhes da etapa acadêmica e receba uma avaliação do escopo antes de contratar.",
+        "blocks":[
+            ("h2","O que informar na primeira mensagem"),
+            ("list",[
+                "Curso e tipo de trabalho.",
+                "Prazo de entrega e etapa atual.",
+                "Orientações do curso ou do orientador.",
+                "O tipo de suporte que você procura."
+            ]),
+            ("p","Envie somente documentos necessários para compreender o pedido. Remova dados pessoais de terceiros e informações sensíveis que não tenham relação com a demanda.")
+        ]
+    },
+    {
+        "path":"politica-de-privacidade/index.html","kind":"legal","nav":"privacy",
+        "title":"Política de Privacidade | Comprar TCC e Monografia",
+        "description":"Informações sobre a navegação no site e os dados enviados pelo visitante ao iniciar contato pelo WhatsApp.",
+        "h1":"Política de Privacidade",
+        "intro":"Esta página explica quais dados podem ser tratados durante a navegação e no contato pelo WhatsApp.",
+        "blocks":[
+            ("h2","Responsável pelo atendimento"),
+            ("p","O site é apresentado pela marca Comprar TCC e Monografia. Para dúvidas sobre informações enviadas durante o atendimento, use o WhatsApp +55 (41) 98501-5076. A identificação jurídica da empresa e o canal de privacidade precisam ser confirmados antes da publicação aberta deste protótipo."),
+            ("h2","Dados tratados pela navegação"),
+            ("p","O site não possui cadastro, área de usuário, pagamento, envio de arquivos ou ferramenta de medição de audiência. O simulador de orçamento calcula uma faixa no navegador. Se você escolher abrir o WhatsApp, os dados incluídos na mensagem só serão enviados quando você decidir enviá-la pelo próprio aplicativo."),
+            ("h2","Contato pelo WhatsApp"),
+            ("p","Ao abrir o WhatsApp, o visitante passa a usar um serviço de terceiro e envia as informações que decidir compartilhar. A equipe pode usar os dados recebidos para responder à solicitação, avaliar o escopo e acompanhar o atendimento. A política e as opções de privacidade do WhatsApp são definidas pelo próprio provedor."),
+            ("h2","Envio de arquivos"),
+            ("p","O site não recebe arquivos. Se a equipe pedir materiais durante o atendimento, compartilhe somente o necessário e remova identificadores de participantes e dados de terceiros sempre que possível. O prazo de guarda e descarte dos materiais recebidos deve constar nas condições do atendimento."),
+            ("h2","Direitos e pedidos"),
+            ("p","Para pedir informação sobre dados enviados à equipe, use o canal de contato acima e descreva a conversa ou arquivo a que o pedido se refere. A empresa poderá pedir informações proporcionais para localizar o atendimento sem expor dados de outra pessoa."),
+            ("h2","Cookies e preferências"),
+            ("p","O banner permite aceitar ou recusar categorias opcionais e reabrir as preferências. No protótipo, nenhuma ferramenta de análise ou publicidade está conectada. A escolha fica guardada no navegador para manter a decisão entre visitas. Consulte a [Política de Cookies](/politica-de-cookies/)."),
+            ("h2","Identificação e canal de privacidade"),
+            ("callout","Informações a validar para publicação aberta","A razão social, o CNPJ e o canal responsável por pedidos de privacidade ainda precisam ser confirmados pela empresa e incluídos nesta página.")
+        ]
+    },
+    {
+        "path":"termos-de-uso/index.html","kind":"legal","nav":"terms",
+        "title":"Termos de Uso | Comprar TCC e Monografia",
+        "description":"Termos de navegação e informações sobre o escopo educacional dos serviços de orientação, revisão, ABNT e metodologia.",
+        "h1":"Termos de Uso",
+        "intro":"Condições para navegação neste site e informações gerais sobre os serviços apresentados.",
+        "blocks":[
+            ("h2","Finalidade do conteúdo"),
+            ("p","O site apresenta informações sobre orientação acadêmica, revisão de texto, normalização e apoio metodológico. Os guias são materiais de apoio e não substituem o manual do curso, a orientação do professor ou as regras da instituição."),
+            ("h2","Autoria e responsabilidade acadêmica"),
+            ("p","O estudante conduz a pesquisa, seleciona e confere as fontes, escreve o trabalho e responde pela versão submetida. Os serviços apresentados não incluem a venda ou a entrega de trabalho pronto para avaliação, fabricação de dados ou promessa de nota, aprovação ou publicação."),
+            ("h2","Propostas de atendimento"),
+            ("p","Cada pedido passa por avaliação de escopo. Atividades, materiais, prazo e condições são apresentados antes do início. O cliente deve conferir as condições e esclarecer dúvidas antes de aceitar a proposta."),
+            ("h2","Uso dos artigos"),
+            ("p","Os guias podem ser consultados para estudo pessoal. A reprodução integral para fins comerciais depende de autorização do titular dos direitos aplicáveis. Citações devem identificar a fonte e seguir as regras acadêmicas do curso."),
+            ("h2","Links externos"),
+            ("p","Links para WhatsApp e outros provedores levam a serviços que têm políticas próprias. A empresa não controla a disponibilidade ou o conteúdo de páginas externas."),
+            ("h2","Contato"),
+            ("p","Dúvidas sobre estes termos podem ser enviadas pelo [WhatsApp](/contato/). A identificação jurídica da empresa será atualizada após validação dos dados cadastrais.")
+        ]
+    },
+    {
+        "path":"orcamento/index.html","kind":"quote","nav":"quote",
+        "title":"Orçamento para TCC e Monografia | Estimativa por Página",
+        "description":"Simule uma faixa de orçamento para apoio acadêmico por página e envie os dados do seu pedido pelo WhatsApp.",
+        "h1":"Peça um orçamento claro para seu TCC",
+        "intro":"Informe o serviço, o tamanho do arquivo e o prazo. A estimativa aparece antes da conversa e o valor final é confirmado com o escopo.",
+        "blocks":[]
+    },
+    {
+        "path":"universidades/index.html","kind":"universities","nav":"universities",
+        "title":"Apoio para TCC por Universidade e Estado | Comprar TCC e Monografia",
+        "description":"Encontre apoio acadêmico por região, estado e universidade. Consulte o manual do curso e solicite orçamento pelo WhatsApp.",
+        "h1":"Guias de TCC por universidade e estado",
+        "intro":"Escolha sua região e estado para localizar o guia institucional. Cada página será baseada no manual e no repositório oficial da universidade.",
+        "blocks":[]
+    },
+    {
+        "path":"politica-de-cookies/index.html","kind":"legal","nav":"cookies",
+        "title":"Política de Cookies | Comprar TCC e Monografia",
+        "description":"Saiba como as preferências de cookies são registradas e como aceitar ou recusar categorias opcionais.",
+        "h1":"Política de Cookies",
+        "intro":"Veja quais tecnologias o protótipo usa, como suas preferências ficam guardadas e como alterá-las.",
+        "blocks":[
+            ("h2","Estado atual do site"),
+            ("p","O site não utiliza ferramentas de análise de audiência, publicidade ou rastreamento de comportamento. O banner de consentimento é funcional; as categorias opcionais permanecem sem scripts conectados."),
+            ("h2","Preferências armazenadas no navegador"),
+            ("p","Quando você escolhe uma opção no banner, o site grava essa escolha no armazenamento local do navegador para não perguntar a cada visita. O registro não inclui nome, telefone ou conteúdo de mensagens."),
+            ("h2","Categorias disponíveis"),
+            ("list",["Essenciais: permitem lembrar a escolha feita no banner e manter recursos básicos do site.","Análise: opção apresentada no painel, sem ferramenta de medição conectada neste protótipo.","Publicidade: opção apresentada no painel, sem ferramenta de publicidade conectada neste protótipo."]),
+            ("h2","Como mudar sua escolha"),
+            ("p","Use o link “Preferências de cookies” no rodapé para reabrir o painel. Você pode aceitar, recusar ou guardar uma escolha personalizada."),
+            ("h2","Serviços externos"),
+            ("p","Ao abrir o WhatsApp, você passa a utilizar um serviço externo sujeito às políticas próprias do provedor. O site não controla os dados tratados dentro desse aplicativo.")
+        ]
+    },
+    {
+        "path":"acessibilidade/index.html","kind":"standard","nav":"about",
+        "title":"Acessibilidade do Site | Comprar TCC e Monografia",
+        "description":"Recursos de navegação, leitura e acessibilidade do site e canal para relatar barreiras.",
+        "h1":"Acessibilidade",
+        "intro":"Recursos de leitura, navegação por teclado e adaptação a diferentes tamanhos de tela.",
+        "blocks":[
+            ("h2","Recursos da interface"),
+            ("list",[
+                "Estrutura semântica de navegação, títulos e conteúdo principal.",
+                "Atalho para pular ao conteúdo.",
+                "Foco visível em links, botões e controles.",
+                "Contraste legível e texto que se adapta à largura da tela.",
+                "Menu móvel com controle de abrir e fechar.",
+                "Respeito à preferência do dispositivo por movimento reduzido."
+            ]),
+            ("h2","Relatar uma barreira"),
+            ("p","Se encontrar uma dificuldade de leitura ou navegação, descreva a página e o recurso utilizado pelo [canal de contato](/contato/). A equipe pode avaliar a necessidade de ajustes.")
+        ]
+    }
+]
+
+for service in SERVICES:
+    PAGES.append({
+        "path": "servicos/" + service["slug"] + "/index.html",
+        "kind": "service",
+        "nav": "services",
+        "title": service["name"] + " | Comprar TCC e Monografia",
+        "description": service["description"],
+        "h1": service["name"],
+        "intro": service["short"],
+        "service": service,
+        "blocks": service["blocks"],
+        "faqs": service["faq"]
+    })
+
+for article in ARTICLES:
+    PAGES.append({
+        "path": "artigos/" + article["slug"] + "/index.html",
+        "kind": "article",
+        "nav": "articles",
+        "title": article["title"] + " | Caderno Acadêmico",
+        "description": article["description"],
+        "h1": article["title"],
+        "intro": article["intro"],
+        "article": article,
+        "blocks": article["blocks"]
+    })
+
+NAV = [
+    ("Serviços", "/servicos/", "services"),
+    ("Como funciona", "/como-funciona/", "process"),
+    ("Universidades", "/universidades/", "universities"),
+    ("Artigos", "/artigos/", "articles"),
+    ("Sobre", "/sobre/", "about"),
+    ("Contato", "/contato/", "contact")
+]
+
+REGIONS = [
+    ("Norte", [("AC","Acre"),("AP","Amapá"),("AM","Amazonas"),("PA","Pará"),("RO","Rondônia"),("RR","Roraima"),("TO","Tocantins")]),
+    ("Nordeste", [("AL","Alagoas"),("BA","Bahia"),("CE","Ceará"),("MA","Maranhão"),("PB","Paraíba"),("PE","Pernambuco"),("PI","Piauí"),("RN","Rio Grande do Norte"),("SE","Sergipe")]),
+    ("Centro-Oeste", [("DF","Distrito Federal"),("GO","Goiás"),("MT","Mato Grosso"),("MS","Mato Grosso do Sul")]),
+    ("Sudeste", [("ES","Espírito Santo"),("MG","Minas Gerais"),("RJ","Rio de Janeiro"),("SP","São Paulo")]),
+    ("Sul", [("PR","Paraná"),("RS","Rio Grande do Sul"),("SC","Santa Catarina")])
+]
+
+LABELS = {
+    "servicos":"Serviços",
+    "orcamento":"Orçamento",
+    "universidades":"Universidades",
+    "regioes":"Regiões",
+    "politica-de-cookies":"Cookies",
+    "orientacao-de-tcc":"Orientação acadêmica",
+    "revisao-academica":"Revisão acadêmica",
+    "normalizacao-abnt":"Normalização ABNT",
+    "metodologia-e-analise":"Metodologia e análise",
+    "como-funciona":"Como funciona",
+    "artigos":"Artigos",
+    "como-escolher-tema-de-tcc":"Escolha do tema",
+    "estrutura-de-tcc":"Estrutura de TCC",
+    "projeto-de-pesquisa":"Projeto de pesquisa",
+    "cronograma-de-tcc":"Cronograma de TCC",
+    "como-organizar-referencias":"Referências",
+    "qualitativa-ou-quantitativa":"Abordagens de pesquisa",
+    "sobre":"Sobre",
+    "contato":"Contato",
+    "politica-de-privacidade":"Privacidade",
+    "termos-de-uso":"Termos",
+    "acessibilidade":"Acessibilidade"
+}
+
+def esc(value):
+    return html.escape(str(value), quote=True)
+
+def inline(value):
+    value = esc(value)
+    value = re.sub(r"\[([^\]]+)\]\(\s*(/[^)\s]+)\s*\)", r'<a href="\2">\1</a>', value)
+    value = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", value)
+    return value
+
+def route_url(path):
+    if path == "index.html":
+        return BASE + "/"
+    route = path[:-10] if path.endswith("index.html") else path
+    return BASE + "/" + route.strip("/") + "/"
+
+def render_blocks(blocks):
+    output = []
+    for item in blocks:
+        kind = item[0]
+        if kind == "h2":
+            output.append("<h2>" + inline(item[1]) + "</h2>")
+        elif kind == "h3":
+            output.append("<h3>" + inline(item[1]) + "</h3>")
+        elif kind == "p":
+            output.append("<p>" + inline(item[1]) + "</p>")
+        elif kind == "list":
+            output.append("<ul class=\"editor-list\">" + "".join("<li>" + inline(x) + "</li>" for x in item[1]) + "</ul>")
+        elif kind == "callout":
+            output.append('<aside class="editor-callout"><strong>' + inline(item[1]) + "</strong><p>" + inline(item[2]) + "</p></aside>")
+        elif kind == "steps":
+            cards = "".join('<article><h3>' + inline(title) + "</h3><p>" + inline(text) + "</p></article>" for title, text in item[1])
+            output.append('<div class="steps-grid">' + cards + "</div>")
+        elif kind == "faq":
+            output.append(render_faq(item[1]))
+        elif kind == "table":
+            head = "".join("<th>" + inline(x) + "</th>" for x in item[1])
+            rows = "".join("<tr>" + "".join("<td>" + inline(c) + "</td>" for c in row) + "</tr>" for row in item[2])
+            output.append('<div class="table-scroll"><table><thead><tr>' + head + "</tr></thead><tbody>" + rows + "</tbody></table></div>")
+    return "\n".join(output)
+
+def render_faq(faqs):
+    return '<div class="faq-list">' + "".join(
+        '<details><summary>' + inline(q) + '<span aria-hidden="true">+</span></summary><p>' + inline(a) + "</p></details>"
+        for q,a in faqs
+    ) + "</div>"
+
+def article_time(article):
+    words = 0
+    for block in article["blocks"]:
+        for value in block[1:]:
+            if isinstance(value,str):
+                words += len(value.split())
+            elif isinstance(value,list):
+                words += sum(len(str(x).split()) for x in value)
+    return max(3,round(words/180))
+
+def schema_for(page, canonical):
+    org_id = BASE + "/#organization"
+    data = []
+    if page["kind"] == "home":
+        org = {
+            "@context":"https://schema.org",
+            "@type":"Organization",
+            "@id":org_id,
+            "name":ORG_NAME,
+            "alternateName":"Comprar TCC",
+            "url":BASE + "/",
+            "logo":{"@type":"ImageObject","url":BASE + "/assets/logo.svg"},
+            "image":BASE + "/assets/social-card.webp",
+            "description":"Apoio acadêmico on-line: orientação, revisão textual, normalização e metodologia.",
+            "telephone":"+55-41-98501-5076",
+            "areaServed":{"@type":"Country","name":"Brasil"},
+            "contactPoint":{
+                "@type":"ContactPoint",
+                "telephone":"+55-41-98501-5076",
+                "contactType":"customer service",
+                "availableLanguage":["Portuguese"]
+            },
+            "knowsAbout":["Orientação acadêmica","Revisão textual","Normalização acadêmica","Metodologia de pesquisa"]
+        }
+        data = [org,{"@context":"https://schema.org","@type":"WebSite","name":ORG_NAME,"url":BASE+"/","inLanguage":"pt-BR","publisher":{"@id":org_id}}]
+    elif page["kind"] == "service":
+        service = page["service"]
+        data = [{"@context":"https://schema.org","@type":"Service","name":service["name"],"serviceType":service["name"],"provider":{"@id":org_id},"areaServed":{"@type":"Country","name":"Brasil"},"url":canonical,"description":page["description"]}]
+    elif page["kind"] == "article":
+        article = page["article"]
+        author = {"@type":"Organization","@id":org_id,"name":ORG_NAME,"url":BASE+"/sobre/"}
+        data = [{"@context":"https://schema.org","@type":"Article","headline":article["title"],"description":article["description"],"mainEntityOfPage":{"@type":"WebPage","@id":canonical},"inLanguage":"pt-BR","author":author,"publisher":{"@id":org_id},"articleSection":article["category"]}]
+    elif page["kind"] == "about":
+        data = [{"@context":"https://schema.org","@type":"AboutPage","name":page["title"],"url":canonical,"mainEntity":{"@id":org_id}}]
+    elif page["kind"] == "contact":
+        data = [{"@context":"https://schema.org","@type":"ContactPage","name":page["title"],"url":canonical,"mainEntity":{"@id":org_id}}]
+    elif page["kind"] == "universities":
+        data = [{"@context":"https://schema.org","@type":"CollectionPage","name":page["title"],"description":page["description"],"url":canonical,"isPartOf":{"@type":"WebSite","url":BASE+"/","name":ORG_NAME}}]
+    else:
+        data = [{"@context":"https://schema.org","@type":"WebPage","name":page["title"],"description":page["description"],"url":canonical,"isPartOf":{"@type":"WebSite","url":BASE+"/","name":ORG_NAME}}]
+    if page.get("faqs"):
+        data.append({
+            "@context":"https://schema.org",
+            "@type":"FAQPage",
+            "mainEntity":[
+                {
+                    "@type":"Question",
+                    "name":question,
+                    "acceptedAnswer":{"@type":"Answer","text":answer}
+                }
+                for question,answer in page["faqs"]
+            ]
+        })
+    return "\n".join('<script type="application/ld+json">' + json.dumps(x,ensure_ascii=False,separators=(",",":")) + "</script>" for x in data)
+
+def breadcrumb_html(path):
+    if path == "index.html":
+        return ""
+    bits = [x for x in path.split("/") if x and x != "index.html"]
+    visible = ['<a href="/">Início</a>']
+    items = [{"@type":"ListItem","position":1,"name":"Início","item":BASE+"/"}]
+    cumulative = []
+    for pos, bit in enumerate(bits, 2):
+        cumulative.append(bit)
+        label = LABELS.get(bit,bit.replace("-"," ").title())
+        if pos == len(bits)+1:
+            visible.append('<span aria-current="page">' + esc(label) + "</span>")
+        else:
+            visible.append('<a href="/' + "/".join(cumulative) + '/">' + esc(label) + "</a>")
+        items.append({"@type":"ListItem","position":pos,"name":label,"item":BASE+"/"+"/".join(cumulative)+"/"})
+    nav = '<nav class="breadcrumbs container" aria-label="Trilha de navegação">' + '<span class="crumb-sep">/</span>'.join(visible) + "</nav>"
+    data = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":items}
+    return nav + '<script type="application/ld+json">' + json.dumps(data,ensure_ascii=False,separators=(",",":")) + "</script>"
+
+def service_cards():
+    return '<div class="service-list">' + "".join(
+        '<article class="service-row"><div><p class="service-type">SERVIÇO</p><h3><a href="' + s["path"] + '">' + esc(s["name"]) + "</a></h3><p>" + esc(s["short"]) + '</p></div><a class="service-row-link" href="' + s["path"] + '">Ver escopo</a></article>'
+        for s in SERVICES
+    ) + "</div>"
+
+def article_cards():
+    return '<div class="article-grid">' + "".join(
+        '<article class="article-card"><p class="article-category">' + esc(a["category"]) + '</p><h2><a href="/artigos/' + a["slug"] + '/">' + esc(a["title"]) + '</a></h2><p>' + esc(a["description"]) + '</p><a class="text-link" href="/artigos/' + a["slug"] + '/">Ler o guia</a></article>'
+        for a in ARTICLES
+    ) + "</div>"
+
+def quote_widget(compact=False):
+    label_id = "quick-pages" if compact else "quote-pages"
+    out_id = "quick-estimate" if compact else "quote-estimate"
+    return f'''<div class="quote-widget{' quote-widget-compact' if compact else ''}">
+<p class="quote-kicker">ORÇAMENTO POR PÁGINA</p>
+<label for="{label_id}">Quantas páginas, aproximadamente?<input id="{label_id}" data-quote-pages type="number" min="1" max="500" value="20" inputmode="numeric"></label>
+<div class="estimate-result"><span>Faixa inicial estimada</span><output id="{out_id}" data-quote-output>R$ 200–R$ 800</output></div>
+<p class="quote-disclaimer">Referência de R$ 10 a R$ 40 por página. O valor final depende do serviço, do prazo e do arquivo.</p>
+<a class="button button-primary" href="/orcamento/">Completar orçamento</a>
+</div>'''
+
+def quote_form_html():
+    return f'''<div class="quote-page-layout">
+<div class="quote-context">
+<p class="eyebrow eyebrow-blue">ESTIMATIVA TRANSPARENTE</p>
+<h2>O valor é combinado antes do trabalho começar.</h2>
+<p>As faixas orientativas informadas vão de R$ 10 a R$ 40 por página. A estimativa calcula esse intervalo; a equipe confirma o preço final depois de entender o tipo de serviço, a extensão, o prazo e as condições do arquivo.</p>
+<div class="price-reference"><div><strong>R$ 10–12</strong><span>faixa inicial informada</span></div><div><strong>R$ 30–40</strong><span>faixa técnica informada</span></div></div>
+<p class="small-note">As categorias de serviço ainda não foram associadas a uma faixa específica. O orçamento individual explica o critério aplicado.</p>
+</div>
+<form class="quote-form" action="/contato/" method="get" data-quote-form>
+<h2>Monte sua solicitação</h2>
+<label for="quote-service">Tipo de apoio<select id="quote-service" name="servico"><option>Orientação acadêmica</option><option>Revisão de texto</option><option>Normalização acadêmica</option><option>Metodologia e análise</option><option>Ainda não sei</option></select></label>
+<label for="quote-pages-full">Número aproximado de páginas<input id="quote-pages-full" data-quote-pages type="number" min="1" max="500" value="20" inputmode="numeric" required></label>
+<label for="quote-state">Estado onde você estuda<select id="quote-state" name="estado"><option value="">Selecione (opcional)</option>{''.join('<option value="'+uf+'">'+name+' ('+uf+')</option>' for _,states in REGIONS for uf,name in states)}</select></label>
+<label for="quote-deadline">Prazo desejado<input id="quote-deadline" name="prazo" type="date"></label>
+<div class="estimate-result estimate-result-large"><span>Faixa orientativa</span><output id="quote-estimate" data-quote-output>R$ 200–R$ 800</output><small>Estimativa, não é proposta final.</small></div>
+<a class="button button-primary button-wide" id="quote-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">Enviar pedido pelo WhatsApp</a>
+<p class="form-privacy">O cálculo acontece no seu navegador. Os dados só seguem para o WhatsApp se você abrir e enviar a mensagem.</p>
+</form>
+</div>'''
+
+def region_navigation():
+    return '<div class="region-list">' + ''.join('<section class="region-block" id="region-'+re.sub(r"[^a-z]+","-",name.lower())+'"><h3>'+esc(name)+'</h3><div class="state-list">'+''.join('<button type="button" class="state-button" data-state="'+uf+'" data-region="'+esc(name)+'" data-state-name="'+esc(state)+'">'+uf+' <span>'+esc(state)+'</span></button>' for uf,state in states)+'</div></section>' for name,states in REGIONS) + '</div>'
+
+def universities_html():
+    region_options = ''.join('<option value="'+esc(name)+'">'+esc(name)+'</option>' for name,_ in REGIONS)
+    state_options = ''.join('<option value="'+uf+'" data-region="'+esc(region)+'">'+esc(name)+' ('+uf+')</option>' for region,states in REGIONS for uf,name in states)
+    return f'''<section class="university-search section-tight">
+<div class="directory-intro"><p class="eyebrow eyebrow-blue">BRASIL · 5 REGIÕES · 27 UFS</p><h2>Comece pelo lugar onde você estuda.</h2><p>Escolha região e estado, ou procure pelo nome da instituição. O guia específico será construído com o manual do curso, o repositório institucional e as regras oficiais disponíveis.</p></div>
+<div class="directory-controls"><label for="region-filter">Região<select id="region-filter"><option value="">Todas as regiões</option>{region_options}</select></label><label for="state-filter">Estado<select id="state-filter"><option value="">Todos os estados</option>{state_options}</select></label><label class="institution-search" for="institution-search">Universidade<input id="institution-search" type="search" placeholder="Digite o nome da instituição"></label></div>
+<p class="directory-status" id="directory-status" aria-live="polite">Selecione um estado para abrir a conversa de orçamento com essa informação preenchida.</p>
+{region_navigation()}
+<div class="institution-feature" id="institution-feature"><div><p class="eyebrow">PESQUISA INSTITUCIONAL</p><h2>Um guia útil começa no manual oficial.</h2><p>Informe sua instituição para localizar as regras acadêmicas aplicáveis. A conferência parte do manual do curso, do repositório institucional e das instruções oficiais disponíveis.</p><p>As orientações de formatação podem variar entre cursos da mesma universidade. Envie o nome do curso e o manual mais recente para que a conversa use as fontes corretas.</p></div><img src="/assets/images/revision-study.webp" width="1200" height="675" loading="lazy" decoding="async" alt="Pessoa consulta um trabalho acadêmico impresso"></div>
+<div class="directory-cta"><div><p class="eyebrow eyebrow-blue">SEU CURSO NÃO APARECE?</p><h2>Informe a universidade no orçamento.</h2><p>A equipe confirma o manual e o escopo do pedido durante a conversa.</p></div><a class="button button-primary" id="directory-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">Pedir orçamento pelo WhatsApp</a></div>
+</section>'''
+
+def home_html(page):
+    service_previews = ''.join(
+        '<article class="service-card"><span class="service-index">0' + str(index) +
+        '</span><div><p class="service-type">APOIO ACADÊMICO</p><h3><a href="' +
+        service["path"] + '">' + esc(service["name"]) + '</a></h3><p>' +
+        esc(service["short"]) + '</p><a class="card-link" href="' + service["path"] +
+        '">Conhecer o serviço <span aria-hidden="true">↗</span></a></div></article>'
+        for index, service in enumerate(SERVICES, 1)
+    )
+    article_preview = ''.join(
+        '<article class="article-line"><span class="article-number">0' + str(index) +
+        '</span><div><p class="article-category">' + esc(article["category"]) +
+        '</p><h3><a href="/artigos/' + article["slug"] + '/">' +
+        esc(article["title"]) + '</a></h3></div><a class="article-arrow" href="/artigos/' +
+        article["slug"] + '/" aria-label="Ler ' + esc(article["title"]) +
+        '">↗</a></article>'
+        for index, article in enumerate(ARTICLES[:3], 1)
+    )
+    return f'''<main id="conteudo">
+<section class="hero"><div class="container hero-layout">
+<div class="hero-copy"><p class="hero-kicker"><span aria-hidden="true"></span> APOIO ACADÊMICO · ATENDIMENTO ON-LINE</p><h1>{esc(page["h1"])}</h1><p class="hero-lede">{esc(page["intro"])}</p>
+<div class="hero-price"><span class="price-label">FAIXA INFORMADA</span><strong>R$ 10–40</strong><span>por página, conforme o escopo</span></div>
+<div class="hero-actions"><a class="button button-primary" href="/orcamento/">Fazer orçamento <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">WhatsApp · {PHONE_LABEL}</a></div>
+<p class="hero-note">Você recebe escopo e valor antes do início. A autoria do trabalho fica com você.</p></div>
+<div class="hero-side"><div class="study-panel" aria-hidden="true"><div class="study-panel-top"><span>SEU PROJETO, PASSO A PASSO</span><span class="panel-dot">●</span></div>
+<svg class="study-illustration" viewBox="0 0 560 250" role="presentation">
+<rect x="18" y="18" width="524" height="214" rx="16" fill="#d9f1ec"/>
+<path d="M383 56h103v45H383z" fill="#b8d8fa"/><path d="M395 65h14v36h-14zm25 0h14v36h-14zm25 0h14v36h-14zm25 0h8v36h-8z" fill="#244de4"/>
+<path d="M373 55h123v8H373zM366 102h137v8H366zM351 111h165v8H351z" fill="#17253a"/>
+<rect x="75" y="65" width="275" height="143" rx="8" fill="#fff" stroke="#17253a" stroke-width="3"/>
+<path d="M75 83h275" stroke="#f27e59" stroke-width="7"/><path d="M101 104h183M101 120h211M101 136h161M101 167h92M101 182h136" stroke="#a8bddc" stroke-width="4" stroke-linecap="round"/>
+<path d="M295 153h29v38h-29z" fill="#f4d76a"/><path d="M301 162h17m-17 8h17m-17 8h12" stroke="#17253a" stroke-width="2" stroke-linecap="round"/>
+<path d="m226 58 14-16 98 84-14 16z" fill="#f27e59" stroke="#17253a" stroke-width="3"/><path d="m226 58-6 27 20-13" fill="#f4d76a" stroke="#17253a" stroke-width="3"/>
+<circle cx="410" cy="173" r="35" fill="#f4d76a"/><path d="M392 173h36m-18-18v36" stroke="#17253a" stroke-width="4" stroke-linecap="round"/>
+<path d="M448 144h52M448 157h34M448 189h51M448 202h28" stroke="#17253a" stroke-width="3" stroke-linecap="round"/>
+<circle cx="64" cy="45" r="5" fill="#f27e59"/><circle cx="510" cy="145" r="5" fill="#244de4"/>
+</svg><div class="study-panel-caption"><strong>Projeto</strong><span>Pesquisa · escrita · revisão</span><span class="caption-arrow" aria-hidden="true">↗</span></div></div>
+{quote_widget(True)}</div>
+</div></section>
+<section class="proof-strip" aria-label="Informações do atendimento"><div class="container proof-grid"><div><b>01</b><span><strong>Escopo claro</strong><small>o que será feito</small></span></div><div><b>02</b><span><strong>Preço combinado</strong><small>antes de começar</small></span></div><div><b>03</b><span><strong>Contato direto</strong><small>pelo WhatsApp</small></span></div><div><b>04</b><span><strong>Autoria sua</strong><small>pesquisa e entrega</small></span></div></div></section>
+<section class="section services-section" id="servicos"><div class="container"><div class="section-heading"><div><p class="eyebrow">ENCONTRE SEU APOIO</p><h2>Ajuda técnica para cada etapa da pesquisa.</h2></div><p>Leia o escopo, veja o que enviar e escolha o tipo de conversa que combina com seu momento.</p></div><div class="service-grid">{service_previews}</div><div class="section-footer"><a class="text-link" href="/servicos/">Todos os serviços <span aria-hidden="true">↗</span></a></div></div></section>
+<section class="process-section"><div class="container process-layout"><div class="process-intro"><p class="eyebrow">SEM SURPRESA</p><h2>Você sabe o caminho antes de começar.</h2><p>O primeiro contato serve para entender a tarefa, conferir o prazo e explicar as condições.</p><a class="button button-light" href="/como-funciona/">Como funciona <span aria-hidden="true">↗</span></a></div><ol class="process-list"><li><b>01</b><div><strong>Conte o que precisa</strong><span>Curso, etapa, prazo e número de páginas.</span></div></li><li><b>02</b><div><strong>Receba uma proposta</strong><span>Atividades, materiais, prazo e preço.</span></div></li><li><b>03</b><div><strong>Decida com calma</strong><span>O atendimento começa após sua confirmação.</span></div></li></ol></div></section>
+<section class="section regions-section"><div class="container"><div class="section-heading"><div><p class="eyebrow">GUIAS UNIVERSITÁRIOS</p><h2>Vamos até a sua universidade.</h2></div><p>Escolha uma região para localizar estados e informar a instituição no pedido de orçamento.</p></div><div class="region-tiles">{''.join('<a href="/universidades/#region-'+re.sub(r"[^a-z]+","-",name.lower())+'"><span class="region-mark" aria-hidden="true">↗</span><strong>'+esc(name)+'</strong><small>'+str(len(states))+' estados</small></a>' for name,states in REGIONS)}</div><div class="section-footer"><a class="text-link" href="/universidades/">Buscar universidade ou estado <span aria-hidden="true">↗</span></a></div></div></section>
+<section class="journal-section"><div class="container journal-layout"><div class="journal-intro"><p class="eyebrow">CADERNO ACADÊMICO</p><h2>Ideias e métodos para seu projeto.</h2><p>Guias para planejar, pesquisar, escrever e organizar o trabalho.</p><a class="button button-secondary" href="/artigos/">Abrir todos os artigos</a></div><div class="article-lines">{article_preview}</div></div></section>
+<section class="section faq-section"><div class="container faq-layout"><div class="section-heading faq-heading"><div><p class="eyebrow">PERGUNTAS DIRETAS</p><h2>O que costuma vir antes do orçamento?</h2></div><a class="text-link" href="/contato/">Falar com a equipe <span aria-hidden="true">↗</span></a></div>{render_faq(page["faqs"])}</div></section>
+<section class="cta-section"><div class="container cta-layout"><div><p class="eyebrow">PRÓXIMO PASSO</p><h2>Conte em que etapa você está.</h2><p>Faça uma estimativa e explique sua necessidade pelo WhatsApp.</p></div><a class="button button-light" href="/orcamento/">Começar orçamento <span aria-hidden="true">↗</span></a></div></section></main>'''
+
+def body_html(page):
+    if page["kind"] == "home":
+        return home_html(page)
+    intro = '<section class="page-hero"><div class="container"><p class="eyebrow">' + ("CADERNO ACADÊMICO" if page["kind"] in ("article","articles") else "COMPRAR TCC E MONOGRAFIA") + "</p><h1>" + esc(page["h1"]) + "</h1><p>" + esc(page["intro"]) + "</p></div></section>"
+    crumbs = breadcrumb_html(page["path"])
+    if page["kind"] == "quote":
+        return '<main id="conteudo">' + intro + crumbs + '<section class="section content-section quote-section"><div class="container">' + quote_form_html() + '</div></section></main>'
+    if page["kind"] == "universities":
+        return '<main id="conteudo">' + intro + crumbs + '<div class="container">' + universities_html() + '</div></main>'
+    if page["kind"] == "services":
+        content = service_cards() + render_blocks(page["blocks"])
+    elif page["kind"] == "articles":
+        content = article_cards()
+    elif page["kind"] == "contact":
+        content = '<div class="contact-card"><p class="eyebrow eyebrow-blue">WHATSAPP PRINCIPAL</p><h2>' + PHONE_LABEL + '</h2><p>Converse com a equipe sobre o serviço e o escopo do atendimento.</p><p class="contact-hours">' + esc(CONTACT_HOURS) + '</p><a class="button button-primary" href="' + WHATSAPP + '" target="_blank" rel="noopener noreferrer">Conversar pelo WhatsApp</a><p class="secondary-contact">Canal alternativo: <a href="' + ALT_WHATSAPP + '" target="_blank" rel="noopener noreferrer">' + ALT_PHONE_LABEL + '</a></p></div>' + render_blocks(page["blocks"]) + '<div class="editor-callout"><strong>Antes de enviar</strong><p>Remova dados de terceiros e compartilhe somente o material necessário para explicar a demanda.</p></div>'
+    else:
+        content = render_blocks(page.get("blocks",[]))
+    if page.get("faqs"):
+        content += '<section class="service-faq"><h2>Dúvidas sobre ' + esc(page.get("service",{}).get("name","o serviço")) + "</h2>" + render_faq(page["faqs"]) + "</section>"
+    if page["kind"] == "service":
+        content += '<div class="end-cta"><h2>Converse sobre o escopo do atendimento</h2><p>Envie o material e as orientações da instituição para a equipe.</p><a class="button button-primary" href="' + WHATSAPP + '" target="_blank" rel="noopener noreferrer">Falar pelo WhatsApp</a></div>'
+    if page["kind"] == "article":
+        article = page["article"]
+        content = '<div class="article-byline"><span>' + esc(article["category"]) + '</span><span>Guia de leitura: cerca de ' + str(article_time(article)) + ' min</span><a href="/sobre/">Comprar TCC e Monografia</a></div>' + content + '<aside class="related-box"><strong>Conteúdos relacionados</strong><a href="/artigos/">Voltar ao Caderno Acadêmico</a><a href="/servicos/orientacao-de-tcc/">Orientação acadêmica</a></aside>'
+    page_class = "article-content" if page["kind"] == "article" else "page-content"
+    aside = ""
+    if page["kind"] == "service":
+        aside = '<aside class="page-aside"><p class="aside-label">ATENDIMENTO</p><h2>' + esc(page["service"]["name"]) + '</h2><p>' + esc(page["service"]["short"]) + '</p><p class="aside-hours">' + esc(CONTACT_HOURS) + '</p><a class="text-link" href="/como-funciona/">Como funciona</a><a class="button button-primary" href="' + WHATSAPP + '" target="_blank" rel="noopener noreferrer">Consultar a equipe</a></aside>'
+    if page["kind"] == "article":
+        aside = '<aside class="article-aside"><p class="aside-label">NESTA SEÇÃO</p><a href="/artigos/">Todos os guias</a><a href="/artigos/projeto-de-pesquisa/">Projeto de pesquisa</a><a href="/artigos/como-organizar-referencias/">Organizar referências</a><a href="/servicos/metodologia-e-analise/">Apoio metodológico</a></aside>'
+    return '<main id="conteudo">' + intro + crumbs + '<section class="section content-section"><div class="container content-layout"><article class="' + page_class + '">' + content + "</article>" + aside + "</div></section></main>"
+
+def page_html(page):
+    canonical = route_url(page["path"])
+    desc = esc(page["description"])
+    title = esc(page["title"])
+    schema = schema_for(page,canonical)
+    nav = "".join('<a href="' + href + '"' + (' aria-current="page"' if page.get("nav") == key else "") + ">" + label + "</a>" for label,href,key in NAV)
+    return f'''<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#244de4">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="{desc}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<title>{title}</title>
+<link rel="canonical" href="{esc(canonical)}">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/css/site.css">
+<meta property="og:type" content="{'article' if page['kind']=='article' else 'website'}">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="{ORG_NAME}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{esc(canonical)}">
+<meta property="og:image" content="{BASE}/assets/social-card.webp">
+<meta property="og:image:alt" content="Comprar TCC e Monografia — orientação acadêmica on-line">
+<meta name="twitter:card" content="summary_large_image">
+{schema}
+</head>
+<body class="page-{page['kind']}" id="topo">
+<a class="skip-link" href="#conteudo">Ir ao conteúdo principal</a>
+<div class="utility-bar"><div class="container utility-inner"><span><i aria-hidden="true"></i> Apoio acadêmico on-line · todo o Brasil</span><span><a href="tel:+{PHONE}">{PHONE_LABEL}</a><b aria-hidden="true">/</b><a href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp <span aria-hidden="true">↗</span></a></span></div></div>
+<header class="site-header"><div class="container header-inner">
+<a class="brand" href="/" aria-label="{ORG_NAME}, página inicial"><img src="/assets/logo.svg" width="48" height="48" alt=""><span>{ORG_NAME}<small>Orientação · Revisão · Normalização</small></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir menu"><i></i><i></i></button>
+<nav id="primary-nav" class="primary-nav" aria-label="Navegação principal">{nav}<a class="nav-mobile-cta" href="/orcamento/">Pedir orçamento <span aria-hidden="true">↗</span></a></nav>
+<a class="header-cta" href="/orcamento/">Pedir orçamento <span aria-hidden="true">↗</span></a>
+</div></header>
+{body_html(page)}
+<footer class="site-footer"><div class="container footer-main">
+<div class="footer-about"><a class="brand brand-footer" href="/"><img src="/assets/logo-light.svg" width="48" height="48" alt=""><span>{ORG_NAME}<small>Orientação · Revisão · Normalização</small></span></a><p>Apoio técnico para quem está desenvolvendo o próprio trabalho acadêmico.</p><a class="footer-contact" href="tel:+{PHONE}">{PHONE_LABEL}</a><a class="footer-contact" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">Pedir orçamento pelo WhatsApp <span aria-hidden="true">↗</span></a></div>
+<div class="footer-column"><h2>Atendimento</h2><a href="/sobre/">Sobre</a><a href="/como-funciona/">Como funciona</a><a href="/universidades/">Universidades e estados</a><a href="/contato/">Fale com a equipe</a><a href="/orcamento/">Orçamento e valores</a></div>
+<div class="footer-column"><h2>Serviços</h2>{''.join('<a href="'+s['path']+'">'+esc(s['name'])+'</a>' for s in SERVICES)}<a href="/artigos/">Caderno acadêmico</a></div>
+<div class="footer-column"><h2>Informações</h2><a href="/politica-de-privacidade/">Privacidade</a><a href="/politica-de-cookies/">Cookies</a><a href="/termos-de-uso/">Termos de uso</a><a href="/acessibilidade/">Acessibilidade</a><button class="footer-cookie-link" type="button" data-cookie-open>Preferências de cookies</button></div>
+</div><div class="container footer-bottom"><span>© <span id="year">2026</span> {ORG_NAME}</span><span>Atendimento on-line · Brasil</span><a href="#topo">Voltar ao início ↑</a></div></footer>
+<a class="floating-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer" aria-label="Solicitar orçamento pelo WhatsApp no número {PHONE_LABEL}"><span class="whatsapp-mark" aria-hidden="true">↗</span><span>Orçamento no WhatsApp</span></a>
+<section class="cookie-consent" id="cookie-consent" aria-label="Preferências de cookies" hidden><div class="cookie-copy"><p class="cookie-title">Preferências de privacidade</p><p>Este protótipo não carrega ferramentas de análise ou publicidade. Você pode aceitar, recusar ou personalizar categorias opcionais.</p><a href="/politica-de-cookies/">Sobre cookies</a></div><div class="cookie-actions"><button type="button" class="cookie-button" data-cookie-reject>Somente essenciais</button><button type="button" class="cookie-button" data-cookie-customize>Personalizar</button><button type="button" class="cookie-button cookie-button-primary" data-cookie-accept>Aceitar opcionais</button></div></section>
+<dialog class="cookie-dialog" id="cookie-dialog" aria-labelledby="cookie-dialog-title"><div class="cookie-dialog-head"><div><p class="eyebrow">PREFERÊNCIAS</p><h2 id="cookie-dialog-title">Escolha as categorias opcionais.</h2></div><button type="button" class="dialog-close" data-cookie-close aria-label="Fechar preferências">×</button></div><p>As opções ficam guardadas neste navegador. Nenhuma ferramenta de medição ou publicidade está conectada nesta prévia.</p><label class="cookie-choice"><input type="checkbox" checked disabled><span><strong>Essenciais</strong><small>Guardam sua preferência e mantêm recursos básicos.</small></span><em>Sempre ativos</em></label><label class="cookie-choice"><input type="checkbox" id="cookie-analytics"><span><strong>Análise</strong><small>Nenhuma ferramenta de medição está conectada.</small></span></label><label class="cookie-choice"><input type="checkbox" id="cookie-marketing"><span><strong>Publicidade</strong><small>Nenhuma ferramenta de publicidade está conectada.</small></span></label><div class="cookie-dialog-actions"><button type="button" class="cookie-button" data-cookie-reject>Recusar opcionais</button><button type="button" class="cookie-button cookie-button-primary" data-cookie-save>Guardar escolha</button></div></dialog>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>'''
+
+def write_file(path, contents):
+    target = DIST / path
+    target.parent.mkdir(parents=True,exist_ok=True)
+    target.write_text(contents,encoding="utf-8")
+
+def main():
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir(parents=True)
+    shutil.copytree(ROOT/"assets",DIST/"assets",dirs_exist_ok=True)
+    for page in PAGES:
+        write_file(page["path"],page_html(page))
+    write_file("404.html",'''<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Página não encontrada | Comprar TCC e Monografia</title><link rel="stylesheet" href="/assets/css/site.css"></head><body><main class="error-page"><p class="eyebrow">404 · ENDEREÇO NÃO ENCONTRADO</p><h1>Esta página não está disponível.</h1><p>Confira o endereço ou volte para a página inicial.</p><a class="button button-primary" href="/">Ir para o início</a></main></body></html>''')
+    routes = [route_url(page["path"]) for page in PAGES]
+    write_file("robots.txt","User-agent: *\nAllow: /\nSitemap: "+BASE+"/sitemap.xml\n")
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join("  <url><loc>"+html.escape(url)+"</loc></url>\n" for url in routes) + "</urlset>\n"
+    write_file("sitemap.xml",xml)
+    print(str(len(PAGES))+" páginas atualizadas.")
+
+if __name__ == "__main__":
+    main()

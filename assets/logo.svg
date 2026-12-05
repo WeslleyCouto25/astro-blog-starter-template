@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">Caderno universitário</title>
+  <rect x="1" y="1" width="46" height="46" rx="10" fill="#244de4"/>
+  <path d="M9 13h8c3.1 0 5.4 1 7 3.1 1.6-2.1 3.9-3.1 7-3.1h8v22h-8c-3.1 0-5.4 1-7 3.1-1.6-2.1-3.9-3.1-7-3.1H9z" fill="#fff"/>
+  <path d="M24 16v21M13 20h7M13 25h7M28 20h7M28 25h7" fill="none" stroke="#244de4" stroke-linecap="round" stroke-width="2"/>
+  <path d="M13 30h7M28 30h7" fill="none" stroke="#f27e59" stroke-linecap="round" stroke-width="2.4"/>
+</svg>

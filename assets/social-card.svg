@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f5f2eb"/>
+  <path d="M840 0h360v630H760l80-180z" fill="#183832"/>
+  <path d="M760 630 970 0h62L822 630z" fill="#a85f3d" opacity=".9"/>
+  <g transform="translate(74 64)">
+    <path d="M4 5h16c5 0 8 2 10 5 2-3 5-5 10-5h16v34H40c-4 0-7 1-10 4-3-3-6-4-10-4H4z" fill="#f5f2eb" stroke="#183832" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M30 10v33M10 15h11M10 22h11M39 15h11M39 22h11" stroke="#183832" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M10 31h11M39 31h11" stroke="#a85f3d" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <text x="150" y="91" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="1.1" fill="#183832">COMPRAR TCC E MONOGRAFIA</text>
+  <text x="75" y="253" font-family="Georgia,serif" font-size="65" fill="#183832">Orçamento com</text>
+  <text x="75" y="329" font-family="Georgia,serif" font-size="65" fill="#183832">escopo claro.</text>
+  <text x="78" y="395" font-family="Arial,sans-serif" font-size="25" fill="#52635a">Orientação · Revisão · Normalização</text>
+  <path d="M78 458h540" stroke="#c8cbbf" stroke-width="2"/>
+  <text x="78" y="512" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#183832">Apoio acadêmico on-line em todo o Brasil</text>
+  <text x="78" y="554" font-family="Arial,sans-serif" font-size="19" fill="#67756d">Estimativa por página: R$ 10–40, conforme o serviço</text>
+</svg>
