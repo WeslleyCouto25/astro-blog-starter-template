@@ -2,5 +2,8 @@ services:
   - type: web
     name: relatorio-estagio-pronto
     runtime: static
-    buildCommand: pip install -r requirements.txt && REP_PRODUCTION=1 python3 build.py
+    repo: https://github.com/WeslleyCouto25/astro-blog-starter-template
+    branch: relatorio-estagio-pronto-v10
+    buildCommand: python3 -m pip install -r requirements.txt && python3 build.py && python3 audit.py
     staticPublishPath: ./public
+    autoDeployTrigger: commit
