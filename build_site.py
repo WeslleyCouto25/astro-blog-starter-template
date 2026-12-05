@@ -765,7 +765,7 @@ def home_html(page):
         '</span><div><p class="service-type">APOIO ACADÊMICO</p><h3><a href="' +
         service["path"] + '">' + esc(service["name"]) + '</a></h3><p>' +
         esc(service["short"]) + '</p><a class="card-link" href="' + service["path"] +
-        '">Conhecer o serviço <span aria-hidden="true">↗</span></a></div></article>'
+        '">Conhecer o serviço</a></div></article>'
         for index, service in enumerate(SERVICES, 1)
     )
     article_preview = ''.join(
@@ -774,38 +774,38 @@ def home_html(page):
         '</p><h3><a href="/artigos/' + article["slug"] + '/">' +
         esc(article["title"]) + '</a></h3></div><a class="article-arrow" href="/artigos/' +
         article["slug"] + '/" aria-label="Ler ' + esc(article["title"]) +
-        '">↗</a></article>'
+        '">Ler</a></article>'
         for index, article in enumerate(ARTICLES[:3], 1)
     )
     return f'''<main id="conteudo">
 <section class="hero"><div class="container hero-layout">
-<nav class="portal-directory" aria-label="Diretório universitário"><strong>EXPLORE O PORTAL</strong><a href="/servicos/">▸ Serviços</a><a href="/orcamento/">▸ Preços e orçamento</a><a href="/universidades/">▸ Universidades</a><a href="/artigos/">▸ Caderno acadêmico</a><a href="/servicos/normalizacao-abnt/">▸ Normas ABNT</a><a href="/servicos/metodologia-e-analise/">▸ Metodologia</a><a href="/como-funciona/">▸ Como funciona</a><a href="/contato/">▸ Atendimento</a><div class="portal-sticker" aria-hidden="true">★<br>ESTUDE<br>ONLINE</div></nav>
+<nav class="portal-directory" aria-label="Diretório universitário"><strong>EXPLORE O PORTAL</strong><a href="/servicos/">Serviços</a><a href="/orcamento/">Preços e orçamento</a><a href="/universidades/">Universidades</a><a href="/artigos/">Caderno acadêmico</a><a href="/servicos/normalizacao-abnt/">Normas ABNT</a><a href="/servicos/metodologia-e-analise/">Metodologia</a><a href="/como-funciona/">Como funciona</a><a href="/contato/">Atendimento</a><div class="portal-sticker" aria-hidden="true"><span class="pixel-star">★</span><br>ESTUDE<br>ONLINE</div><div class="retro-status" aria-hidden="true"><span>WEB 2.0</span><i></i><i></i><i></i><i></i><i></i></div></nav>
 <div class="hero-copy"><p class="hero-kicker"><span aria-hidden="true"></span> APOIO ACADÊMICO · ATENDIMENTO ON-LINE</p><h1>{esc(page["h1"])}</h1><p class="hero-lede">{esc(page["intro"])}</p>
 <div class="hero-price"><span class="price-label">FAIXA INFORMADA</span><strong>R$ 10–40</strong><span>por página, conforme o escopo</span></div>
-<div class="hero-actions"><a class="button button-primary" href="/orcamento/">Fazer orçamento <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">WhatsApp · {PHONE_LABEL}</a></div>
+<div class="hero-actions"><a class="button button-primary" href="/orcamento/">Fazer orçamento</a><a class="button button-secondary" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">WhatsApp · {PHONE_LABEL}</a></div>
 <p class="hero-note">Você recebe escopo e valor antes do início. A autoria do trabalho fica com você.</p></div>
-<div class="hero-side"><div class="study-panel" aria-hidden="true"><div class="study-panel-top"><span>SEU PROJETO, PASSO A PASSO</span><span class="panel-dot">●</span></div>
+<div class="hero-side"><div class="study-panel" aria-hidden="true"><div class="study-panel-top"><span>SEU PROJETO, PASSO A PASSO</span><span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span></div>
 <svg class="study-illustration" viewBox="0 0 560 250" width="560" height="250" role="presentation">
-<rect x="18" y="18" width="524" height="214" rx="16" fill="#e8dcff"/>
-<path d="M383 56h103v45H383z" fill="#b8d8fa"/><path d="M395 65h14v36h-14zm25 0h14v36h-14zm25 0h14v36h-14zm25 0h8v36h-8z" fill="#244de4"/>
+<rect x="18" y="18" width="524" height="214" rx="16" fill="#d6f5ff"/>
+<path d="M383 56h103v45H383z" fill="#a4e8ff"/><path d="M395 65h14v36h-14zm25 0h14v36h-14zm25 0h14v36h-14zm25 0h8v36h-8z" fill="#1748c9"/>
 <path d="M373 55h123v8H373zM366 102h137v8H366zM351 111h165v8H351z" fill="#17253a"/>
 <rect x="75" y="65" width="275" height="143" rx="8" fill="#fff" stroke="#17253a" stroke-width="3"/>
-<path d="M75 83h275" stroke="#ed79bc" stroke-width="7"/><path d="M101 104h183M101 120h211M101 136h161M101 167h92M101 182h136" stroke="#a8bddc" stroke-width="4" stroke-linecap="round"/>
+<path d="M75 83h275" stroke="#ff72b8" stroke-width="7"/><path d="M101 104h183M101 120h211M101 136h161M101 167h92M101 182h136" stroke="#a8bddc" stroke-width="4" stroke-linecap="round"/>
 <path d="M295 153h29v38h-29z" fill="#ffe14d"/><path d="M301 162h17m-17 8h17m-17 8h12" stroke="#17253a" stroke-width="2" stroke-linecap="round"/>
-<path d="m226 58 14-16 98 84-14 16z" fill="#ed79bc" stroke="#17253a" stroke-width="3"/><path d="m226 58-6 27 20-13" fill="#ffe14d" stroke="#17253a" stroke-width="3"/>
+<path d="m226 58 14-16 98 84-14 16z" fill="#ff72b8" stroke="#17253a" stroke-width="3"/><path d="m226 58-6 27 20-13" fill="#ffe14d" stroke="#17253a" stroke-width="3"/>
 <circle cx="410" cy="173" r="35" fill="#ffe14d"/><path d="M392 173h36m-18-18v36" stroke="#17253a" stroke-width="4" stroke-linecap="round"/>
 <path d="M448 144h52M448 157h34M448 189h51M448 202h28" stroke="#17253a" stroke-width="3" stroke-linecap="round"/>
-<circle cx="64" cy="45" r="5" fill="#ed79bc"/><circle cx="510" cy="145" r="5" fill="#244de4"/>
-</svg><div class="study-panel-caption"><strong>Projeto</strong><span>Pesquisa · escrita · revisão</span><span class="caption-arrow" aria-hidden="true">↗</span></div></div>
+<circle cx="64" cy="45" r="5" fill="#ff72b8"/><circle cx="510" cy="145" r="5" fill="#1748c9"/>
+</svg><div class="study-panel-caption"><strong>Projeto</strong><span>Pesquisa · escrita · revisão</span></div></div>
 {quote_widget(True)}</div>
 </div></section>
 <section class="proof-strip" aria-label="Informações do atendimento"><div class="container proof-grid"><div><b>01</b><span><strong>Escopo claro</strong><small>o que será feito</small></span></div><div><b>02</b><span><strong>Preço combinado</strong><small>antes de começar</small></span></div><div><b>03</b><span><strong>Contato direto</strong><small>pelo WhatsApp</small></span></div><div><b>04</b><span><strong>Autoria sua</strong><small>pesquisa e entrega</small></span></div></div></section>
-<section class="section services-section" id="servicos"><div class="container"><div class="section-heading"><div><p class="eyebrow">ENCONTRE SEU APOIO</p><h2>Ajuda técnica para cada etapa da pesquisa.</h2></div><p>Leia o escopo, veja o que enviar e escolha o tipo de conversa que combina com seu momento.</p></div><div class="service-grid">{service_previews}</div><div class="section-footer"><a class="text-link" href="/servicos/">Todos os serviços <span aria-hidden="true">↗</span></a></div></div></section>
-<section class="process-section"><div class="container process-layout"><div class="process-intro"><p class="eyebrow">SEM SURPRESA</p><h2>Você sabe o caminho antes de começar.</h2><p>O primeiro contato serve para entender a tarefa, conferir o prazo e explicar as condições.</p><a class="button button-light" href="/como-funciona/">Como funciona <span aria-hidden="true">↗</span></a></div><ol class="process-list"><li><b>01</b><div><strong>Conte o que precisa</strong><span>Curso, etapa, prazo e número de páginas.</span></div></li><li><b>02</b><div><strong>Receba uma proposta</strong><span>Atividades, materiais, prazo e preço.</span></div></li><li><b>03</b><div><strong>Decida com calma</strong><span>O atendimento começa após sua confirmação.</span></div></li></ol></div></section>
-<section class="section regions-section"><div class="container"><div class="section-heading"><div><p class="eyebrow">GUIAS UNIVERSITÁRIOS</p><h2>Vamos até a sua universidade.</h2></div><p>Escolha uma região para localizar estados e informar a instituição no pedido de orçamento.</p></div><div class="region-tiles">{''.join('<a href="/universidades/#region-'+re.sub(r"[^a-z]+","-",name.lower())+'"><span class="region-mark" aria-hidden="true">↗</span><strong>'+esc(name)+'</strong><small>'+str(len(states))+' estados</small></a>' for name,states in REGIONS)}</div><div class="section-footer"><a class="text-link" href="/universidades/">Buscar universidade ou estado <span aria-hidden="true">↗</span></a></div></div></section>
+<section class="section services-section" id="servicos"><div class="container"><div class="section-heading"><div><p class="eyebrow">ENCONTRE SEU APOIO</p><h2>Ajuda técnica para cada etapa da pesquisa.</h2></div><p>Leia o escopo, veja o que enviar e escolha o tipo de conversa que combina com seu momento.</p></div><div class="service-grid">{service_previews}</div><div class="section-footer"><a class="text-link" href="/servicos/">Todos os serviços</a></div></div></section>
+<section class="process-section"><div class="container process-layout"><div class="process-intro"><p class="eyebrow">SEM SURPRESA</p><h2>Você sabe o caminho antes de começar.</h2><p>O primeiro contato serve para entender a tarefa, conferir o prazo e explicar as condições.</p><a class="button button-light" href="/como-funciona/">Como funciona</a></div><ol class="process-list"><li><b>01</b><div><strong>Conte o que precisa</strong><span>Curso, etapa, prazo e número de páginas.</span></div></li><li><b>02</b><div><strong>Receba uma proposta</strong><span>Atividades, materiais, prazo e preço.</span></div></li><li><b>03</b><div><strong>Decida com calma</strong><span>O atendimento começa após sua confirmação.</span></div></li></ol></div></section>
+<section class="section regions-section"><div class="container"><div class="section-heading"><div><p class="eyebrow">GUIAS UNIVERSITÁRIOS</p><h2>Vamos até a sua universidade.</h2></div><p>Escolha uma região para localizar estados e informar a instituição no pedido de orçamento.</p></div><div class="region-tiles">{''.join('<a href="/universidades/#region-'+re.sub(r"[^a-z]+","-",name.lower())+'"><strong>'+esc(name)+'</strong><small>'+str(len(states))+' estados</small></a>' for name,states in REGIONS)}</div><div class="section-footer"><a class="text-link" href="/universidades/">Buscar universidade ou estado</a></div></div></section>
 <section class="journal-section"><div class="container journal-layout"><div class="journal-intro"><p class="eyebrow">CADERNO ACADÊMICO</p><h2>Ideias e métodos para seu projeto.</h2><p>Guias para planejar, pesquisar, escrever e organizar o trabalho.</p><a class="button button-secondary" href="/artigos/">Abrir todos os artigos</a></div><div class="article-lines">{article_preview}</div></div></section>
-<section class="section faq-section"><div class="container faq-layout"><div class="section-heading faq-heading"><div><p class="eyebrow">PERGUNTAS DIRETAS</p><h2>O que costuma vir antes do orçamento?</h2></div><a class="text-link" href="/contato/">Falar com a equipe <span aria-hidden="true">↗</span></a></div>{render_faq(page["faqs"])}</div></section>
-<section class="cta-section"><div class="container cta-layout"><div><p class="eyebrow">PRÓXIMO PASSO</p><h2>Conte em que etapa você está.</h2><p>Faça uma estimativa e explique sua necessidade pelo WhatsApp.</p></div><a class="button button-light" href="/orcamento/">Começar orçamento <span aria-hidden="true">↗</span></a></div></section></main>'''
+<section class="section faq-section"><div class="container faq-layout"><div class="section-heading faq-heading"><div><p class="eyebrow">PERGUNTAS DIRETAS</p><h2>O que costuma vir antes do orçamento?</h2></div><a class="text-link" href="/contato/">Falar com a equipe</a></div>{render_faq(page["faqs"])}</div></section>
+<section class="cta-section"><div class="container cta-layout"><div><p class="eyebrow">PRÓXIMO PASSO</p><h2>Conte em que etapa você está.</h2><p>Faça uma estimativa e explique sua necessidade pelo WhatsApp.</p></div><a class="button button-light" href="/orcamento/">Começar orçamento</a></div></section></main>'''
 
 def body_html(page):
     if page["kind"] == "home":
@@ -850,7 +850,7 @@ def page_html(page):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2925a4">
+<meta name="theme-color" content="#1748c9">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="{desc}">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -874,21 +874,21 @@ def page_html(page):
 </head>
 <body class="page-{page['kind']}" id="topo">
 <a class="skip-link" href="#conteudo">Ir ao conteúdo principal</a>
-<div class="utility-bar"><div class="container utility-inner"><span><i aria-hidden="true"></i> Apoio acadêmico on-line · todo o Brasil</span><span><a href="tel:+{PHONE}">{PHONE_LABEL}</a><b aria-hidden="true">/</b><a href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp <span aria-hidden="true">↗</span></a></span></div></div>
+<div class="utility-bar"><div class="container utility-inner"><span><i aria-hidden="true"></i> Apoio acadêmico on-line · todo o Brasil</span><span><a href="tel:+{PHONE}">{PHONE_LABEL}</a><b aria-hidden="true">/</b><a href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a></span></div></div>
 <header class="site-header"><div class="container header-inner">
 <a class="brand" href="/" aria-label="{ORG_NAME}, página inicial"><img src="/assets/logo.svg" width="48" height="48" alt=""><span>{ORG_NAME}<small>Orientação · Revisão · Normalização</small></span></a>
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir menu"><i></i><i></i></button>
-<nav id="primary-nav" class="primary-nav" aria-label="Navegação principal">{nav}<a class="nav-mobile-cta" href="/orcamento/">Pedir orçamento <span aria-hidden="true">↗</span></a></nav>
-<a class="header-cta" href="/orcamento/">Pedir orçamento <span aria-hidden="true">↗</span></a>
-</div><div class="portal-ribbon"><div class="container"><span>★ PORTAL UNIVERSITÁRIO</span><span>GUIAS · PESQUISA · REVISÃO · ABNT</span><a href="/orcamento/">ORÇAMENTO ↗</a></div></div></header>
+<nav id="primary-nav" class="primary-nav" aria-label="Navegação principal">{nav}<a class="nav-mobile-cta" href="/orcamento/">Pedir orçamento</a></nav>
+<a class="header-cta" href="/orcamento/">Pedir orçamento</a>
+</div><div class="portal-ribbon"><div class="container"><span>★ PORTAL UNIVERSITÁRIO</span><span>GUIAS · PESQUISA · REVISÃO · ABNT</span><a href="/orcamento/">ORÇAMENTO</a></div></div></header>
 {body_html(page)}
 <footer class="site-footer"><div class="container footer-main">
-<div class="footer-about"><a class="brand brand-footer" href="/"><img src="/assets/logo-light.svg" width="48" height="48" alt=""><span>{ORG_NAME}<small>Orientação · Revisão · Normalização</small></span></a><p>Apoio técnico para quem está desenvolvendo o próprio trabalho acadêmico.</p><a class="footer-contact" href="tel:+{PHONE}">{PHONE_LABEL}</a><a class="footer-contact" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">Pedir orçamento pelo WhatsApp <span aria-hidden="true">↗</span></a></div>
+<div class="footer-about"><a class="brand brand-footer" href="/"><img src="/assets/logo-light.svg" width="48" height="48" alt=""><span>{ORG_NAME}<small>Orientação · Revisão · Normalização</small></span></a><p>Apoio técnico para quem está desenvolvendo o próprio trabalho acadêmico.</p><a class="footer-contact" href="tel:+{PHONE}">{PHONE_LABEL}</a><a class="footer-contact" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">Pedir orçamento pelo WhatsApp</a></div>
 <div class="footer-column"><h2>Atendimento</h2><a href="/sobre/">Sobre</a><a href="/como-funciona/">Como funciona</a><a href="/universidades/">Universidades e estados</a><a href="/contato/">Fale com a equipe</a><a href="/orcamento/">Orçamento e valores</a></div>
 <div class="footer-column"><h2>Serviços</h2>{''.join('<a href="'+s['path']+'">'+esc(s['name'])+'</a>' for s in SERVICES)}<a href="/artigos/">Caderno acadêmico</a></div>
 <div class="footer-column"><h2>Informações</h2><a href="/politica-de-privacidade/">Privacidade</a><a href="/politica-de-cookies/">Cookies</a><a href="/termos-de-uso/">Termos de uso</a><a href="/acessibilidade/">Acessibilidade</a><button class="footer-cookie-link" type="button" data-cookie-open>Preferências de cookies</button></div>
-</div><div class="container footer-bottom"><span>© <span id="year">2026</span> {ORG_NAME}</span><span>Atendimento on-line · Brasil</span><a href="#topo">Voltar ao início ↑</a></div></footer>
-<a class="floating-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer" aria-label="Solicitar orçamento pelo WhatsApp no número {PHONE_LABEL}"><span class="whatsapp-mark" aria-hidden="true">↗</span><span>Orçamento no WhatsApp</span></a>
+</div><div class="container footer-bottom"><span>© <span id="year">2026</span> {ORG_NAME}</span><span>Atendimento on-line · Brasil</span><a href="#topo">Voltar ao início</a></div></footer>
+<a class="floating-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer" aria-label="Solicitar orçamento pelo WhatsApp no número {PHONE_LABEL}"><span>Orçamento no WhatsApp</span></a>
 <section class="cookie-consent" id="cookie-consent" aria-label="Preferências de cookies" hidden><div class="cookie-copy"><p class="cookie-title">Preferências de privacidade</p><p>Este site não carrega ferramentas de análise ou publicidade. Você pode aceitar, recusar ou personalizar categorias opcionais.</p><a href="/politica-de-cookies/">Sobre cookies</a></div><div class="cookie-actions"><button type="button" class="cookie-button" data-cookie-reject>Somente essenciais</button><button type="button" class="cookie-button" data-cookie-customize>Personalizar</button><button type="button" class="cookie-button cookie-button-primary" data-cookie-accept>Aceitar opcionais</button></div></section>
 <dialog class="cookie-dialog" id="cookie-dialog" aria-labelledby="cookie-dialog-title"><div class="cookie-dialog-head"><div><p class="eyebrow">PREFERÊNCIAS</p><h2 id="cookie-dialog-title">Escolha as categorias opcionais.</h2></div><button type="button" class="dialog-close" data-cookie-close aria-label="Fechar preferências">×</button></div><p>As opções ficam guardadas neste navegador. Nenhuma ferramenta de medição ou publicidade está conectada nesta versão.</p><label class="cookie-choice"><input type="checkbox" checked disabled><span><strong>Essenciais</strong><small>Guardam sua preferência e mantêm recursos básicos.</small></span><em>Sempre ativos</em></label><label class="cookie-choice"><input type="checkbox" id="cookie-analytics"><span><strong>Análise</strong><small>Nenhuma ferramenta de medição está conectada.</small></span></label><label class="cookie-choice"><input type="checkbox" id="cookie-marketing"><span><strong>Publicidade</strong><small>Nenhuma ferramenta de publicidade está conectada.</small></span></label><div class="cookie-dialog-actions"><button type="button" class="cookie-button" data-cookie-reject>Recusar opcionais</button><button type="button" class="cookie-button cookie-button-primary" data-cookie-save>Guardar escolha</button></div></dialog>
 <script src="/assets/js/site.js" defer></script>
