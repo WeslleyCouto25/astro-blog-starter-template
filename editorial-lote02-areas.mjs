@@ -28,11 +28,11 @@ export default {
         "Se a pesquisa utiliza questionário, defina como os participantes serão selecionados e quais dimensões cada pergunta pretende medir. Perguntas abertas podem explorar motivos e experiências; escalas fechadas permitem resumir respostas quando construídas de forma coerente. Descreva as perdas e a taxa de resposta, quando calculável. Uma amostra composta apenas por clientes mais ativos pode produzir conclusões diferentes daquelas obtidas com a carteira completa."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Coerência dos indicadores com o objetivo empresarial",
         "A revisão técnica verifica se a fundamentação teórica explica os conceitos usados, se as métricas respondem aos objetivos e se as recomendações decorrem dos resultados. Diferencie descrição de processo, diagnóstico de problema e avaliação de uma intervenção. Uma proposta de melhoria ainda não implementada não pode ser apresentada como ganho de desempenho comprovado."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Conferência das interpretações de desempenho",
         "Organize a banca com uma sequência entre contexto, problema, método, evidências e implicações gerenciais. A assessoria pode auxiliar na compreensão dos indicadores e na organização do texto, sem fabricar respostas, receitas, entrevistas ou informações sobre empresas."
       ],
       [
@@ -88,11 +88,11 @@ export default {
         "Quando a discussão envolve mudança legislativa, acrescente uma linha temporal das normas e das decisões relevantes. O contexto temporal evita confundir a redação atual com a norma aplicável ao caso investigado."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Conferência do fundamento e da doutrina consultada",
         "A revisão técnica examina a sequência entre problema, hipótese quando pertinente, fundamentação e conclusão. Distinga texto legal, interpretação doutrinária e entendimento judicial. Confira se cada citação corresponde à fonte efetivamente consultada e se a conclusão não amplia o alcance da decisão. Uma tese jurídica precisa enfrentar argumentos contrários e justificar as escolhas interpretativas."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Correspondência entre a questão e a conclusão jurídica",
         "O apoio acadêmico pode discutir a estrutura de argumentos e critérios de busca. Não substitui o exercício profissional da advocacia, não produz parecer para terceiros nem promete resultados judiciais. Para a defesa do TCC, prepare-se para explicar a delimitação do problema, a seleção das fontes e os limites da conclusão."
       ],
       [
@@ -148,11 +148,11 @@ export default {
         "Para pesquisas sobre indicadores assistenciais, diferencie contagens absolutas de proporções e taxas. Descreva a população de referência, a cobertura dos registros e o intervalo observado. Dados agregados de internações, por exemplo, não acompanham necessariamente trajetórias individuais. O texto deve esclarecer essa limitação antes de interpretar diferenças entre serviços ou regiões."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Conferência dos desfechos assistenciais",
         "Na leitura crítica, examine se o objetivo é respondido pela literatura selecionada, se os resultados foram apresentados com precisão e se as conclusões respeitam os limites das evidências. A ocorrência de uma associação estatística não permite, isoladamente, afirmar que uma intervenção causou determinado efeito. Confira também o uso de terminologia técnica."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Interpretação segura dos dados de cuidado",
         "Na preparação para banca, organize uma explicação clara do desenho de pesquisa, da seleção das publicações e das limitações. A assessoria não presta atendimento clínico nem substitui estágios, práticas assistenciais ou supervisão profissional. O aluno conserva a autoria, a responsabilidade pela coleta e a interpretação dos resultados."
       ],
       [
@@ -208,11 +208,11 @@ export default {
         "Uma matriz de verificação pode relacionar cada requisito do projeto a um teste e a um critério de aceitação. Registre também os resultados que contrariaram as expectativas, sem excluir medições apenas porque se afastam do comportamento previsto. Quando utilizar um equipamento ou software de terceiros, identifique a versão, as condições de configuração e as limitações de acesso."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Rastreabilidade de ensaios e cálculos",
         "A revisão verifica se as figuras, os diagramas, as tabelas e os cálculos possuem identificação, unidades e explicações suficientes para a leitura. Registre fontes de erro, restrições de medição e limitações dos testes. Um gráfico de desempenho precisa indicar condições e grandezas comparadas, e não apenas apresentar uma curva visualmente convincente."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Documentação dos limites do modelo técnico",
         "O apoio metodológico pode esclarecer a organização de testes, a documentação de resultados e a revisão técnica do texto. Não substitui ensaios obrigatórios, responsabilidade de profissionais habilitados ou verificações de segurança. Na banca, o estudante precisa defender as escolhas e explicar o que foi efetivamente desenvolvido."
       ],
       [
@@ -268,11 +268,11 @@ export default {
         "Em pesquisas sobre formação docente, diferencie as orientações de documentos curriculares das práticas efetivamente realizadas em sala. A análise de um projeto pedagógico informa o que foi planejado; para investigar a execução, seriam necessárias outras evidências. Esse cuidado evita atribuir a uma escola práticas que aparecem apenas em seus documentos institucionais."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Consistência entre objetivos e avaliação educacional",
         "A revisão verifica a compatibilidade entre concepção pedagógica, pergunta, referencial teórico e método. Analise se os autores citados discutem de fato a etapa e o contexto educacional estudados. Evite generalizar resultados de uma única turma para todas as escolas. Diferencie propostas didáticas de evidências de aprendizagem."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Revisão das observações e evidências de aprendizagem",
         "Na apresentação, explique por que selecionou o contexto, como obteve o material e quais limites condicionam a interpretação. A assessoria oferece orientação e leitura crítica do texto produzido pelo estudante. Não substitui atividades de estágio, observações obrigatórias ou tarefas avaliativas que exigem participação direta do aluno."
       ],
       [
@@ -328,11 +328,11 @@ export default {
         "Ao comparar pesquisas com escalas ou instrumentos diferentes, verifique se medem o mesmo construto e se as pontuações possuem interpretação equivalente. Uma revisão narrativa pode discutir diferenças sem produzir uma estimativa combinada. Quando o desenho não comporta uma síntese quantitativa, apresente a heterogeneidade dos estudos como uma característica das evidências encontradas."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Precisão conceitual na análise psicológica",
         "A leitura crítica verifica se a fundamentação teórica corresponde ao problema de pesquisa e se as afirmações são apoiadas pelas fontes. Evite aplicar resultados de uma população a outra sem justificar diferenças de contexto. Não apresente classificações clínicas ou diagnósticos produzidos sem avaliação apropriada. A precisão dos conceitos é central para a qualidade de um texto psicológico."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Conferência do alcance das interpretações",
         "Antes da banca, revise a distinção entre objetivo, procedimento e interpretação. Prepare-se para explicar por que escolheu determinada abordagem, quais limitações existem e quais questões permanecem abertas. O acompanhamento externo discute metodologia e revisão; não substitui supervisão clínica ou atividades obrigatórias do curso."
       ],
       [
@@ -388,7 +388,7 @@ export default {
         "A leitura crítica avalia a relação entre questão social, fundamentação teórica e evidências utilizadas. Diferencie conceitos como vulnerabilidade, risco social, desigualdade e violação de direitos. Não use essas expressões como sinônimos sem fundamentação. A discussão deve reconhecer a complexidade das condições de vida, sem atribuir resultados a escolhas individuais quando o desenho da pesquisa não permite essa conclusão."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Conferência das evidências sobre proteção social",
         "Na revisão final, confira se a análise retorna ao objeto delimitado, se os dados estão identificados e se as conclusões respeitam os limites do estudo. A orientação acadêmica não substitui o trabalho de campo, a supervisão de estágio ou a atividade privativa do assistente social."
       ],
       [
@@ -444,11 +444,11 @@ export default {
         "Para projetos de avaliação de desempenho, registre a configuração de hardware, a carga de trabalho, as repetições e as condições de execução. Compare implementações sob critérios equivalentes."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Controle das versões e métricas do projeto",
         "A revisão deve distinguir resultados observados de funcionalidades planejadas. Apresente métricas com unidades e condições de medição. Uma demonstração de interface não comprova escalabilidade, segurança ou desempenho. Se uma funcionalidade ainda não foi implementada, descreva-a como proposta e explicite as limitações do protótipo."
       ],
       [
-        "Revisão das decisões do projeto",
+        "Conferência dos resultados dos testes computacionais",
         "O apoio acadêmico pode discutir métodos, interpretar resultados reais, orientar documentação e revisar o texto produzido pelo estudante. Não substitui a implementação ou os testes avaliativos que o aluno deve executar. Para a banca, organize evidências que permitam explicar o funcionamento do artefato, o protocolo de avaliação e os limites do estudo."
       ],
       [
