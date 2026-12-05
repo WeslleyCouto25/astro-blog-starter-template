@@ -291,8 +291,8 @@ ARTICLES = [
 PAGES = [
     {
         "path":"index.html","kind":"home","nav":"home",
-        "title":"Comprar TCC e Monografia | Orçamento, Orientação e ABNT",
-        "description":"Solicite orçamento de orientação, revisão acadêmica, normalização ABNT e apoio metodológico. Faixa orientativa de R$ 10 a R$ 40 por página, conforme o escopo.",
+        "title":"Comprar TCC e Monografia | Pagamento Após a Entrega",
+        "description":"Comprar TCC e Monografia: assessoria técnica, orientação, revisão e formatação ABNT. Pagamento após a entrega do serviço contratado. Orçamento de R$ 10 a R$ 40 por página.",
         "h1":"Orçamento para TCC e monografia.",
         "intro":"Apoio técnico para você desenvolver o próprio trabalho: orientação acadêmica, revisão textual, normalização e metodologia.",
         "blocks":[
@@ -310,6 +310,7 @@ PAGES = [
             ("Vocês vendem um TCC pronto?", "Não. A equipe oferece orientação, revisão, normalização e apoio metodológico. O estudante pesquisa, escreve e apresenta o próprio trabalho."),
             ("Como recebo um orçamento?", "Informe o tipo de trabalho, a etapa atual, o número aproximado de páginas e o prazo. A equipe confirma o que está incluído e envia o valor antes do início."),
             ("O atendimento é presencial?", "O atendimento é on-line pelo WhatsApp, para estudantes de todo o Brasil."),
+            ("Quando devo pagar pela assessoria técnica?", "O pagamento é realizado após a entrega do serviço contratado, sem adiantamento. O escopo e o valor são combinados antes do início."),
             ("O preço por página vale para todos os serviços?", "Não necessariamente. A faixa é orientativa para solicitações cobradas por página. A proposta explica o critério usado para cada pedido.")
         ]
     },
@@ -436,6 +437,8 @@ PAGES = [
             ("p","O estudante conduz a pesquisa, seleciona e confere as fontes, escreve o trabalho e responde pela versão submetida. Os serviços apresentados não incluem a venda ou a entrega de trabalho pronto para avaliação, fabricação de dados ou promessa de nota, aprovação ou publicação."),
             ("h2","Propostas de atendimento"),
             ("p","Cada pedido passa por avaliação de escopo. Atividades, materiais, prazo e condições são apresentados antes do início. O cliente deve conferir as condições e esclarecer dúvidas antes de aceitar a proposta."),
+            ("h2","Pagamento após a entrega"),
+            ("p","O preço e o escopo do serviço são acordados antes do início. O pagamento é devido após a entrega da orientação, revisão, normalização ou apoio metodológico contratado, sem cobrança antecipada. As condições comerciais devem constar da proposta escrita, preservados os direitos legais do consumidor."),
             ("h2","Uso dos artigos"),
             ("p","Os guias podem ser consultados para estudo pessoal. A reprodução integral para fins comerciais depende de autorização do titular dos direitos aplicáveis. Citações devem identificar a fonte e seguir as regras acadêmicas do curso."),
             ("h2","Links externos"),
@@ -783,7 +786,7 @@ def home_html(page):
 <div class="hero-copy"><p class="hero-kicker"><span aria-hidden="true"></span> APOIO ACADÊMICO · ATENDIMENTO ON-LINE</p><h1>{esc(page["h1"])}</h1><p class="hero-lede">{esc(page["intro"])}</p>
 <div class="hero-price"><span class="price-label">FAIXA INFORMADA</span><strong>R$ 10–40</strong><span>por página, conforme o escopo</span></div>
 <div class="hero-actions"><a class="button button-primary" href="/orcamento/">Fazer orçamento</a><a class="button button-secondary" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">WhatsApp · {PHONE_LABEL}</a></div>
-<p class="hero-note">Você recebe escopo e valor antes do início. A autoria do trabalho fica com você.</p></div>
+<div class="payment-highlight"><strong>Pagamento após a entrega</strong><p>Contrate assessoria técnica acadêmica com escopo e preço combinados por escrito. Pague após receber o serviço contratado, sem adiantamento. A autoria do trabalho fica com você.</p></div></div>
 <div class="hero-side"><div class="study-panel" aria-hidden="true"><div class="study-panel-top"><span>SEU PROJETO, PASSO A PASSO</span><span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span></div>
 <svg class="study-illustration" viewBox="0 0 560 250" width="560" height="250" role="presentation">
 <rect x="18" y="18" width="524" height="214" rx="16" fill="#d6f5ff"/>
@@ -799,7 +802,7 @@ def home_html(page):
 </svg><div class="study-panel-caption"><strong>Projeto</strong><span>Pesquisa · escrita · revisão</span></div></div>
 {quote_widget(True)}</div>
 </div></section>
-<section class="proof-strip" aria-label="Informações do atendimento"><div class="container proof-grid"><div><b>01</b><span><strong>Escopo claro</strong><small>o que será feito</small></span></div><div><b>02</b><span><strong>Preço combinado</strong><small>antes de começar</small></span></div><div><b>03</b><span><strong>Contato direto</strong><small>pelo WhatsApp</small></span></div><div><b>04</b><span><strong>Autoria sua</strong><small>pesquisa e entrega</small></span></div></div></section>
+<section class="proof-strip" aria-label="Informações do atendimento"><div class="container proof-grid"><div><b>01</b><span><strong>Escopo claro</strong><small>o que será feito</small></span></div><div><b>02</b><span><strong>Preço combinado</strong><small>pagamento após a entrega</small></span></div><div><b>03</b><span><strong>Contato direto</strong><small>pelo WhatsApp</small></span></div><div><b>04</b><span><strong>Autoria sua</strong><small>pesquisa e entrega</small></span></div></div></section>
 <div class="container campus-portal" id="servicos">
 <div class="campus-mast"><span>EDIÇÃO UNIVERSITÁRIA</span><span>Pesquisa · escrita · revisão</span><a href="/artigos/">Biblioteca de guias</a></div>
 <div class="campus-columns">
@@ -814,7 +817,7 @@ def home_html(page):
 <section class="portal-box tone-blue"><h2 class="portal-bar">Perguntas frequentes</h2><div class="portal-pad">{render_faq(page["faqs"])}</div></section>
 </div>
 <aside class="campus-right" aria-label="Informações e atendimento">
-<section class="portal-box tone-yellow"><h2 class="portal-bar">Seu orçamento</h2><div class="portal-pad portal-price"><span>Faixa orientativa</span><strong>R$ 10–40</strong><small>por página, conforme escopo</small><p>O valor final é combinado antes de iniciar.</p><a class="button button-primary" href="/orcamento/">Calcular orçamento</a></div></section>
+<section class="portal-box tone-yellow"><h2 class="portal-bar">Seu orçamento</h2><div class="portal-pad portal-price"><span>Faixa orientativa</span><strong>R$ 10–40</strong><small>por página, conforme escopo</small><p>O valor final é combinado antes de iniciar. <strong>Pagamento após a entrega do serviço contratado.</strong></p><a class="button button-primary" href="/orcamento/">Calcular orçamento</a></div></section>
 <section class="portal-box tone-magenta"><h2 class="portal-bar">Como funciona</h2><ol class="portal-steps"><li><b>01</b><div><strong>Conte sua necessidade</strong><small>Curso, etapa e prazo.</small></div></li><li><b>02</b><div><strong>Receba a proposta</strong><small>Escopo, prazo e preço.</small></div></li><li><b>03</b><div><strong>Decida com calma</strong><small>Início após confirmação.</small></div></li></ol><div class="portal-pad"><a class="portal-more" href="/como-funciona/">Entenda o atendimento</a></div></section>
 <section class="portal-box tone-teal"><h2 class="portal-bar">Contato direto</h2><div class="portal-pad"><p>Converse sobre seu projeto e os materiais que você já possui.</p><a class="portal-phone" href="tel:+{PHONE}">{PHONE_LABEL}</a><a class="button button-secondary" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a></div></section>
 <section class="portal-box tone-lilac"><h2 class="portal-bar">Autoria e confiança</h2><div class="portal-pad"><p>A pesquisa e a redação do trabalho permanecem com o estudante. O apoio técnico tem escopo definido.</p><a class="portal-more" href="/termos-de-uso/">Condições do serviço</a><a class="portal-more" href="/politica-de-privacidade/">Privacidade</a></div></section>
@@ -855,6 +858,31 @@ def body_html(page):
         aside = '<aside class="article-aside"><p class="aside-label">NESTA SEÇÃO</p><a href="/artigos/">Todos os guias</a><a href="/artigos/projeto-de-pesquisa/">Projeto de pesquisa</a><a href="/artigos/como-organizar-referencias/">Organizar referências</a><a href="/servicos/metodologia-e-analise/">Apoio metodológico</a></aside>'
     return '<main id="conteudo">' + intro + crumbs + '<section class="section content-section"><div class="container content-layout"><article class="' + page_class + '">' + content + "</article>" + aside + "</div></section></main>"
 
+HOME_CSS = ""
+
+def minify_css(css):
+    # Conservative tokenizer: preserve strings, descendant selectors and calc spacing.
+    tokens = re.compile(r'("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*[\s\S]*?\*/|[ \t\r\n\f]+)')
+    out = []
+    pos = 0
+    for match in tokens.finditer(css):
+        out.append(css[pos:match.start()])
+        token = match.group()
+        if token.startswith("/*"):
+            out.append(" ")
+        elif token[0] in ('"', "'"):
+            out.append(token)
+        else:
+            out.append(" ")
+        pos = match.end()
+    out.append(css[pos:])
+    return "".join(out).strip()
+
+def stylesheet_for(page):
+    if page["kind"] == "home" and HOME_CSS:
+        return "<style>" + HOME_CSS + "</style>"
+    return '<link rel="stylesheet" href="/assets/css/site.css">'
+
 def page_html(page):
     canonical = route_url(page["path"])
     desc = esc(page["description"])
@@ -873,7 +901,7 @@ def page_html(page):
 <title>{title}</title>
 <link rel="canonical" href="{esc(canonical)}">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="/assets/css/site.css">
+{stylesheet_for(page)}
 <meta property="og:type" content="{'article' if page['kind']=='article' else 'website'}">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="{ORG_NAME}">
@@ -921,6 +949,12 @@ def main():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
     shutil.copytree(ROOT/"assets",DIST/"assets",dirs_exist_ok=True)
+    css = minify_css((ROOT / "assets/css/site.css").read_text(encoding="utf-8"))
+    if re.search(r"(?i)</style|@import|url\s*\(", css):
+        raise ValueError("Review stylesheet before inlining: external resource or closing tag")
+    write_file("assets/css/site.css", css)
+    global HOME_CSS
+    HOME_CSS = css
     for page in PAGES:
         write_file(page["path"],page_html(page))
     write_file("404.html",'''<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Página não encontrada | Comprar TCC e Monografia</title><link rel="stylesheet" href="/assets/css/site.css"></head><body><main class="error-page"><p class="eyebrow">404 · ENDEREÇO NÃO ENCONTRADO</p><h1>Esta página não está disponível.</h1><p>Confira o endereço ou volte para a página inicial.</p><a class="button button-primary" href="/">Ir para o início</a></main></body></html>''')
