@@ -3,22 +3,7 @@ services:
     runtime: static
     name: comprartccbrasil
     repo: https://github.com/WeslleyCouto25/astro-blog-starter-template
-    branch: comprartccbrasil-v6-retro
+    branch: comprartccbrasil-v5-render
     buildCommand: node build-render.mjs
     staticPublishPath: dist
-    headers:
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
-      - path: /*
-        name: X-Frame-Options
-        value: DENY
-      - path: /*
-        name: Referrer-Policy
-        value: strict-origin-when-cross-origin
-      - path: /*
-        name: Permissions-Policy
-        value: 'camera=(), microphone=(), geolocation=()'
-      - path: /*
-        name: Content-Security-Policy-Report-Only
-        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://wa.me"
+    headers: []
