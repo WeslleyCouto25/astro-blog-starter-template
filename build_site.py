@@ -465,14 +465,14 @@ PAGES = [
         "title":"Política de Cookies | Comprar TCC e Monografia",
         "description":"Saiba como as preferências de cookies são registradas e como aceitar ou recusar categorias opcionais.",
         "h1":"Política de Cookies",
-        "intro":"Veja quais tecnologias o protótipo usa, como suas preferências ficam guardadas e como alterá-las.",
+        "intro":"Veja quais tecnologias o site usa, como suas preferências ficam guardadas e como alterá-las.",
         "blocks":[
             ("h2","Estado atual do site"),
             ("p","O site não utiliza ferramentas de análise de audiência, publicidade ou rastreamento de comportamento. O banner de consentimento é funcional; as categorias opcionais permanecem sem scripts conectados."),
             ("h2","Preferências armazenadas no navegador"),
             ("p","Quando você escolhe uma opção no banner, o site grava essa escolha no armazenamento local do navegador para não perguntar a cada visita. O registro não inclui nome, telefone ou conteúdo de mensagens."),
             ("h2","Categorias disponíveis"),
-            ("list",["Essenciais: permitem lembrar a escolha feita no banner e manter recursos básicos do site.","Análise: opção apresentada no painel, sem ferramenta de medição conectada neste protótipo.","Publicidade: opção apresentada no painel, sem ferramenta de publicidade conectada neste protótipo."]),
+            ("list",["Essenciais: permitem lembrar a escolha feita no banner e manter recursos básicos do site.","Análise: opção apresentada no painel, sem ferramenta de medição conectada nesta versão.","Publicidade: opção apresentada no painel, sem ferramenta de publicidade conectada nesta versão."]),
             ("h2","Como mudar sua escolha"),
             ("p","Use o link “Preferências de cookies” no rodapé para reabrir o painel. Você pode aceitar, recusar ou guardar uma escolha personalizada."),
             ("h2","Serviços externos"),
@@ -779,22 +779,23 @@ def home_html(page):
     )
     return f'''<main id="conteudo">
 <section class="hero"><div class="container hero-layout">
+<nav class="portal-directory" aria-label="Diretório universitário"><strong>EXPLORE O PORTAL</strong><a href="/servicos/">▸ Serviços</a><a href="/orcamento/">▸ Preços e orçamento</a><a href="/universidades/">▸ Universidades</a><a href="/artigos/">▸ Caderno acadêmico</a><a href="/servicos/normalizacao-abnt/">▸ Normas ABNT</a><a href="/servicos/metodologia-e-analise/">▸ Metodologia</a><a href="/como-funciona/">▸ Como funciona</a><a href="/contato/">▸ Atendimento</a><div class="portal-sticker" aria-hidden="true">★<br>ESTUDE<br>ONLINE</div></nav>
 <div class="hero-copy"><p class="hero-kicker"><span aria-hidden="true"></span> APOIO ACADÊMICO · ATENDIMENTO ON-LINE</p><h1>{esc(page["h1"])}</h1><p class="hero-lede">{esc(page["intro"])}</p>
 <div class="hero-price"><span class="price-label">FAIXA INFORMADA</span><strong>R$ 10–40</strong><span>por página, conforme o escopo</span></div>
 <div class="hero-actions"><a class="button button-primary" href="/orcamento/">Fazer orçamento <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">WhatsApp · {PHONE_LABEL}</a></div>
 <p class="hero-note">Você recebe escopo e valor antes do início. A autoria do trabalho fica com você.</p></div>
 <div class="hero-side"><div class="study-panel" aria-hidden="true"><div class="study-panel-top"><span>SEU PROJETO, PASSO A PASSO</span><span class="panel-dot">●</span></div>
-<svg class="study-illustration" viewBox="0 0 560 250" role="presentation">
-<rect x="18" y="18" width="524" height="214" rx="16" fill="#d9f1ec"/>
+<svg class="study-illustration" viewBox="0 0 560 250" width="560" height="250" role="presentation">
+<rect x="18" y="18" width="524" height="214" rx="16" fill="#e8dcff"/>
 <path d="M383 56h103v45H383z" fill="#b8d8fa"/><path d="M395 65h14v36h-14zm25 0h14v36h-14zm25 0h14v36h-14zm25 0h8v36h-8z" fill="#244de4"/>
 <path d="M373 55h123v8H373zM366 102h137v8H366zM351 111h165v8H351z" fill="#17253a"/>
 <rect x="75" y="65" width="275" height="143" rx="8" fill="#fff" stroke="#17253a" stroke-width="3"/>
-<path d="M75 83h275" stroke="#f27e59" stroke-width="7"/><path d="M101 104h183M101 120h211M101 136h161M101 167h92M101 182h136" stroke="#a8bddc" stroke-width="4" stroke-linecap="round"/>
-<path d="M295 153h29v38h-29z" fill="#f4d76a"/><path d="M301 162h17m-17 8h17m-17 8h12" stroke="#17253a" stroke-width="2" stroke-linecap="round"/>
-<path d="m226 58 14-16 98 84-14 16z" fill="#f27e59" stroke="#17253a" stroke-width="3"/><path d="m226 58-6 27 20-13" fill="#f4d76a" stroke="#17253a" stroke-width="3"/>
-<circle cx="410" cy="173" r="35" fill="#f4d76a"/><path d="M392 173h36m-18-18v36" stroke="#17253a" stroke-width="4" stroke-linecap="round"/>
+<path d="M75 83h275" stroke="#ed79bc" stroke-width="7"/><path d="M101 104h183M101 120h211M101 136h161M101 167h92M101 182h136" stroke="#a8bddc" stroke-width="4" stroke-linecap="round"/>
+<path d="M295 153h29v38h-29z" fill="#ffe14d"/><path d="M301 162h17m-17 8h17m-17 8h12" stroke="#17253a" stroke-width="2" stroke-linecap="round"/>
+<path d="m226 58 14-16 98 84-14 16z" fill="#ed79bc" stroke="#17253a" stroke-width="3"/><path d="m226 58-6 27 20-13" fill="#ffe14d" stroke="#17253a" stroke-width="3"/>
+<circle cx="410" cy="173" r="35" fill="#ffe14d"/><path d="M392 173h36m-18-18v36" stroke="#17253a" stroke-width="4" stroke-linecap="round"/>
 <path d="M448 144h52M448 157h34M448 189h51M448 202h28" stroke="#17253a" stroke-width="3" stroke-linecap="round"/>
-<circle cx="64" cy="45" r="5" fill="#f27e59"/><circle cx="510" cy="145" r="5" fill="#244de4"/>
+<circle cx="64" cy="45" r="5" fill="#ed79bc"/><circle cx="510" cy="145" r="5" fill="#244de4"/>
 </svg><div class="study-panel-caption"><strong>Projeto</strong><span>Pesquisa · escrita · revisão</span><span class="caption-arrow" aria-hidden="true">↗</span></div></div>
 {quote_widget(True)}</div>
 </div></section>
@@ -849,7 +850,7 @@ def page_html(page):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#244de4">
+<meta name="theme-color" content="#2925a4">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="{desc}">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -866,6 +867,9 @@ def page_html(page):
 <meta property="og:image" content="{BASE}/assets/social-card.webp">
 <meta property="og:image:alt" content="Comprar TCC e Monografia — orientação acadêmica on-line">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{BASE}/assets/social-card.webp">
 {schema}
 </head>
 <body class="page-{page['kind']}" id="topo">
@@ -876,7 +880,7 @@ def page_html(page):
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir menu"><i></i><i></i></button>
 <nav id="primary-nav" class="primary-nav" aria-label="Navegação principal">{nav}<a class="nav-mobile-cta" href="/orcamento/">Pedir orçamento <span aria-hidden="true">↗</span></a></nav>
 <a class="header-cta" href="/orcamento/">Pedir orçamento <span aria-hidden="true">↗</span></a>
-</div></header>
+</div><div class="portal-ribbon"><div class="container"><span>★ PORTAL UNIVERSITÁRIO</span><span>GUIAS · PESQUISA · REVISÃO · ABNT</span><a href="/orcamento/">ORÇAMENTO ↗</a></div></div></header>
 {body_html(page)}
 <footer class="site-footer"><div class="container footer-main">
 <div class="footer-about"><a class="brand brand-footer" href="/"><img src="/assets/logo-light.svg" width="48" height="48" alt=""><span>{ORG_NAME}<small>Orientação · Revisão · Normalização</small></span></a><p>Apoio técnico para quem está desenvolvendo o próprio trabalho acadêmico.</p><a class="footer-contact" href="tel:+{PHONE}">{PHONE_LABEL}</a><a class="footer-contact" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">Pedir orçamento pelo WhatsApp <span aria-hidden="true">↗</span></a></div>
@@ -885,8 +889,8 @@ def page_html(page):
 <div class="footer-column"><h2>Informações</h2><a href="/politica-de-privacidade/">Privacidade</a><a href="/politica-de-cookies/">Cookies</a><a href="/termos-de-uso/">Termos de uso</a><a href="/acessibilidade/">Acessibilidade</a><button class="footer-cookie-link" type="button" data-cookie-open>Preferências de cookies</button></div>
 </div><div class="container footer-bottom"><span>© <span id="year">2026</span> {ORG_NAME}</span><span>Atendimento on-line · Brasil</span><a href="#topo">Voltar ao início ↑</a></div></footer>
 <a class="floating-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer" aria-label="Solicitar orçamento pelo WhatsApp no número {PHONE_LABEL}"><span class="whatsapp-mark" aria-hidden="true">↗</span><span>Orçamento no WhatsApp</span></a>
-<section class="cookie-consent" id="cookie-consent" aria-label="Preferências de cookies" hidden><div class="cookie-copy"><p class="cookie-title">Preferências de privacidade</p><p>Este protótipo não carrega ferramentas de análise ou publicidade. Você pode aceitar, recusar ou personalizar categorias opcionais.</p><a href="/politica-de-cookies/">Sobre cookies</a></div><div class="cookie-actions"><button type="button" class="cookie-button" data-cookie-reject>Somente essenciais</button><button type="button" class="cookie-button" data-cookie-customize>Personalizar</button><button type="button" class="cookie-button cookie-button-primary" data-cookie-accept>Aceitar opcionais</button></div></section>
-<dialog class="cookie-dialog" id="cookie-dialog" aria-labelledby="cookie-dialog-title"><div class="cookie-dialog-head"><div><p class="eyebrow">PREFERÊNCIAS</p><h2 id="cookie-dialog-title">Escolha as categorias opcionais.</h2></div><button type="button" class="dialog-close" data-cookie-close aria-label="Fechar preferências">×</button></div><p>As opções ficam guardadas neste navegador. Nenhuma ferramenta de medição ou publicidade está conectada nesta prévia.</p><label class="cookie-choice"><input type="checkbox" checked disabled><span><strong>Essenciais</strong><small>Guardam sua preferência e mantêm recursos básicos.</small></span><em>Sempre ativos</em></label><label class="cookie-choice"><input type="checkbox" id="cookie-analytics"><span><strong>Análise</strong><small>Nenhuma ferramenta de medição está conectada.</small></span></label><label class="cookie-choice"><input type="checkbox" id="cookie-marketing"><span><strong>Publicidade</strong><small>Nenhuma ferramenta de publicidade está conectada.</small></span></label><div class="cookie-dialog-actions"><button type="button" class="cookie-button" data-cookie-reject>Recusar opcionais</button><button type="button" class="cookie-button cookie-button-primary" data-cookie-save>Guardar escolha</button></div></dialog>
+<section class="cookie-consent" id="cookie-consent" aria-label="Preferências de cookies" hidden><div class="cookie-copy"><p class="cookie-title">Preferências de privacidade</p><p>Este site não carrega ferramentas de análise ou publicidade. Você pode aceitar, recusar ou personalizar categorias opcionais.</p><a href="/politica-de-cookies/">Sobre cookies</a></div><div class="cookie-actions"><button type="button" class="cookie-button" data-cookie-reject>Somente essenciais</button><button type="button" class="cookie-button" data-cookie-customize>Personalizar</button><button type="button" class="cookie-button cookie-button-primary" data-cookie-accept>Aceitar opcionais</button></div></section>
+<dialog class="cookie-dialog" id="cookie-dialog" aria-labelledby="cookie-dialog-title"><div class="cookie-dialog-head"><div><p class="eyebrow">PREFERÊNCIAS</p><h2 id="cookie-dialog-title">Escolha as categorias opcionais.</h2></div><button type="button" class="dialog-close" data-cookie-close aria-label="Fechar preferências">×</button></div><p>As opções ficam guardadas neste navegador. Nenhuma ferramenta de medição ou publicidade está conectada nesta versão.</p><label class="cookie-choice"><input type="checkbox" checked disabled><span><strong>Essenciais</strong><small>Guardam sua preferência e mantêm recursos básicos.</small></span><em>Sempre ativos</em></label><label class="cookie-choice"><input type="checkbox" id="cookie-analytics"><span><strong>Análise</strong><small>Nenhuma ferramenta de medição está conectada.</small></span></label><label class="cookie-choice"><input type="checkbox" id="cookie-marketing"><span><strong>Publicidade</strong><small>Nenhuma ferramenta de publicidade está conectada.</small></span></label><div class="cookie-dialog-actions"><button type="button" class="cookie-button" data-cookie-reject>Recusar opcionais</button><button type="button" class="cookie-button cookie-button-primary" data-cookie-save>Guardar escolha</button></div></dialog>
 <script src="/assets/js/site.js" defer></script>
 </body>
 </html>'''
