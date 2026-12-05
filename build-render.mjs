@@ -6,7 +6,7 @@ import {setupV10,applyV10,auditV10} from './site-v10.mjs';
 const root=process.cwd(), out=path.join(root,'dist'), base='https://comprartccbrasil.com.br';
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 const updatedDate='2026-12-04';
-const sitemap=fs.readFileSync('sitemap.xml','utf8').replace('</urlset>','  <url><loc>'+base+'/cookies/</loc><lastmod>'+updatedDate+'</lastmod></url>\n  <url><loc>'+base+'/universidades/</loc><lastmod>'+updatedDate+'</lastmod></url>\n</urlset>');
+const sitemap=['cookies','universidades'].reduce((xml,slug)=>xml.includes('<loc>'+base+'/'+slug+'/</loc>')?xml:xml.replace('</urlset>','  <url><loc>'+base+'/'+slug+'/</loc><lastmod>'+updatedDate+'</lastmod></url>\n</urlset>'),fs.readFileSync('sitemap.xml','utf8'));
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>new URL(x[1]));
 if(!urls.length||urls.some(u=>u.origin!==base))throw new Error('Sitemap inválido');
 const pages=[...new Set(urls.map(u=>u.pathname.replace(/^\//,'')+'index.html').concat('obrigado/index.html'))];
@@ -304,6 +304,11 @@ function commercialDesign(html,p){
 }
 
 setupV8(out);setupV9(out);setupV10(out);
+// Apply the requested retro theme after all legacy design layers.
+const retroSource=fs.readFileSync('assets/site.css','utf8');
+fs.appendFileSync(path.join(out,'assets/site.css'),'\n'+retroSource.slice(retroSource.indexOf('/* V6 — portal universitário Y2K'))+'\n'+`
+.hero.editorial-hero{background:#eaf0ff!important;color:#171e53!important}.hero.editorial-hero h1,.hero.editorial-hero h1>span{color:#171e53!important}.hero.editorial-hero h1 em{color:#243ca4!important}.hero.editorial-hero .editorial-hero-lead,.hero.editorial-hero .editorial-promise{color:#303956!important}.hero.editorial-hero .editorial-hero-trust span{color:#192b80!important}.editorial-lead{box-shadow:5px 5px 0 #ec78bb!important}.site-header{background:#fff!important;border-top:7px solid #243ca4!important;border-bottom:3px solid #171e53!important}.site-header .desktop-nav a{color:#192b80!important}.footer.v9-footer,.promise,.coverage-ledger,.cta-band{background:#171e53!important}.footer.v9-footer a{color:#e1e7ff!important}.footer.v9-footer h3{color:#fff!important}.footer.v9-footer .cookie-link{color:#ffe24e!important}.v6-cookie{border-top:3px solid #243ca4!important}.v6-cookie button{border-radius:0!important}.v6-cookie button[data-choice=all],.v6-cookie button[data-choice=save]{background:#243ca4!important;color:white!important}.retro-directory nav a{color:#192b80!important}
+`);
 for(const p of pages){let html=p==='cookies/index.html'?cookiesTemplate():p==='universidades/index.html'?universitiesTemplate():fs.readFileSync(p,'utf8');if(!/<title>[^<]+<\/title>/i.test(html))throw new Error('Sem title: '+p);
 for(const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)){try{JSON.parse(m[1]);}catch(e){throw new Error('JSON-LD inválido em '+p+': '+e.message);}}
 const expected=base+'/'+p.replace(/index\.html$/,'');
@@ -311,6 +316,7 @@ if(p!=='obrigado/index.html'&&!html.includes('rel="canonical" href="'+expected+'
 const current=base+'/'+p;
 html=html.replace(/\bhref="([^"]+)"/gi,(whole,href)=>{if(!href||href.startsWith('#')||/^(?:https?:|mailto:|tel:|javascript:|data:|\/\/)/i.test(href))return whole;try{const u=new URL(href,current);if(u.origin===base&&u.pathname.endsWith('/index.html'))return 'href="'+u.pathname.replace(/index\.html$/,'')+u.search+u.hash+'"';}catch{}return whole;});
 html=applyV10(applyV9(applyV8(commercialDesign(redesign(technical(enrich(html,p),p),p),p),p),p),p);
+if(!html.includes('name="referrer"'))html=html.replace('</head>','<meta name="referrer" content="strict-origin-when-cross-origin"></head>');
 const dest=path.join(out,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html);
 }
 {
