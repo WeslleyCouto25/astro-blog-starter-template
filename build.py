@@ -120,3 +120,6 @@ expand_pages(OUT)
 
 from design import apply as apply_design
 apply_design(OUT)
+
+from performance import apply as optimize_performance
+optimize_performance(OUT)
