@@ -17,4 +17,3 @@ if(status)status.textContent="Abrindo o WhatsApp. Confirme o envio no aplicativo
 window.location.assign("https://wa.me/"+phone+"?text="+encodeURIComponent(message));
 });});
 })();
-(()=>{"use strict";const key="ctb-cookie-notice-v1";let seen=false;try{seen=localStorage.getItem(key)==="read"}catch(e){}if(seen)return;const el=document.createElement("aside");el.className="cookie-notice";el.setAttribute("aria-label","Informações de privacidade");const p=document.createElement("p");p.textContent="Este site não instala cookies próprios de publicidade ou analytics nesta versão. ";const a=document.createElement("a");a.href="/cookies/";a.textContent="Política de cookies";p.append(a);const close=document.createElement("button");close.type="button";close.textContent="Entendi";close.addEventListener("click",()=>{try{localStorage.setItem(key,"read")}catch(e){}el.remove()});el.append(p,close);document.body.append(el)})();
