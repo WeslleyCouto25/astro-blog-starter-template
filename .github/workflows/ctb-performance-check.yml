@@ -1,0 +1,48 @@
+name: Global performance and browser validation
+on:
+  push:
+    branches: [seo-performance-global, comprartccbrasil-v5-render]
+    paths: [build-render.mjs, site-v8.mjs, performance-global.mjs, performance-browser-check.mjs, ".github/workflows/ctb-performance-check.yml"]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify all rendered HTML
+        run: node build-render.mjs
+      - name: Install Chromium for actual browser tests
+        run: |
+          npm install --prefix .ctb-browser --no-save --no-package-lock --no-audit --no-fund playwright@1.51.1
+          .ctb-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify all pages locally, then publicly on production
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_NAME" = "comprartccbrasil-v5-render" ]; then
+            export TEST_BASE=https://comprartccbrasil.com.br
+            for attempt in $(seq 1 40); do
+              if curl -fsSL --max-time 10 "$TEST_BASE/painel-seo/performance.json" -o /tmp/live-performance.json && curl -fsSL --max-time 10 "$TEST_BASE/como-funciona/" | grep -q 'id="ctb-page-css"'; then break; fi
+              sleep 5
+            done
+          else
+            export TEST_BASE=http://127.0.0.1:8765
+            python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/ctb-server.log 2>&1 &
+            for attempt in $(seq 1 10); do
+              if curl -fsS "$TEST_BASE/painel-seo/performance.json" >/dev/null; then break; fi
+              sleep 1
+            done
+          fi
+          node performance-browser-check.mjs
+      - name: Save browser audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-audit
+          path: browser-audit.json
+          if-no-files-found: ignore
