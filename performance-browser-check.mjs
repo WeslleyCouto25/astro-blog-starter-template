@@ -47,7 +47,7 @@ async function worker(){
    }));
    if(!before.inline||before.styles||!before.csp||!before.brand||before.h1!==1||!before.h1Visible||before.badLcp||before.lowLcp)throw Error('Invalid page structure or LCP priority: '+JSON.stringify(before));
    // Exercise real dynamic styles and controls, without submitting or transmitting any data.
-   const reject=page.locator('#ctb-cookie button[data-choice="necessary"]');
+   const reject=page.locator('#ctb-cookie button[data-choice="necessary"]').first();
    if(await reject.isVisible())await reject.click();
    if(t.mode==='mobile'){
     const toggle=page.locator('.menu-toggle'),menu=page.locator('#mobile-menu');
