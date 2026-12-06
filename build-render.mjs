@@ -306,6 +306,15 @@ function commercialDesign(html,p){
  return html;
 }
 
+
+const wordmarkCss='.site-header a.ctb-wordmark{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-height:44px;white-space:nowrap;text-decoration:none!important;color:#123d57;background:transparent!important;padding:0!important;box-shadow:none!important}.site-header a.ctb-wordmark .ctb-brand-icon{display:block;width:32px!important;height:32px!important;max-width:none;object-fit:contain;flex:0 0 32px;border:0}.site-header a.ctb-wordmark .ctb-brand-name{display:inline-block;font:700 21px/1 Arial,Helvetica,sans-serif;letter-spacing:-.65px;color:#123d57}.site-header a.ctb-wordmark .ctb-brand-country{color:#26832b}@media(max-width:760px){.site-header a.ctb-wordmark{gap:5px}.site-header a.ctb-wordmark .ctb-brand-icon{width:28px!important;height:28px!important;flex-basis:28px}.site-header a.ctb-wordmark .ctb-brand-name{font-size:18px;letter-spacing:-.55px}}@media(max-width:340px){.site-header a.ctb-wordmark .ctb-brand-name{font-size:16px}}';
+function textHeaderBrand(html,p){
+ let count=0;
+ html=html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,header=>header.replace(/<a\b[^>]*class="brand"[^>]*>[\s\S]*?<\/a>/i,()=>{count++;return '<a class="brand ctb-wordmark" href="/" aria-label="Comprar TCC Brasil, início"><img class="ctb-brand-icon" src="/assets/comprartccbrasil/favicon.png" width="32" height="32" alt="" decoding="async"><span class="ctb-brand-name">Comprar TCC <span class="ctb-brand-country">Brasil</span></span></a>';}));
+ if(count!==1)throw Error('Marca textual ausente ou duplicada em '+p);
+ return html.replace('</head>','<style id="ctb-wordmark-css">'+wordmarkCss+'</style></head>');
+}
+
 setupV8(out);setupV9(out);setupV10(out);
 for(const p of pages){let html=p==='cookies/index.html'?cookiesTemplate():p==='universidades/index.html'?universitiesTemplate():fs.readFileSync(p,'utf8');if(!/<title>[^<]+<\/title>/i.test(html))throw new Error('Sem title: '+p);
 for(const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)){try{JSON.parse(m[1]);}catch(e){throw new Error('JSON-LD inválido em '+p+': '+e.message);}}
@@ -314,7 +323,7 @@ if(p!=='obrigado/index.html'&&!html.includes('rel="canonical" href="'+expected+'
 const current=base+'/'+p;
 html=html.replace(/\bhref="([^"]+)"/gi,(whole,href)=>{if(!href||href.startsWith('#')||/^(?:https?:|mailto:|tel:|javascript:|data:|\/\/)/i.test(href))return whole;try{const u=new URL(href,current);if(u.origin===base&&u.pathname.endsWith('/index.html'))return 'href="'+u.pathname.replace(/index\.html$/,'')+u.search+u.hash+'"';}catch{}return whole;});
 html=applyV10(applyV9(applyV8(commercialDesign(redesign(technical(enrich(html,p),p),p),p),p),p),p);
-html=html.replace(/<img\b[^>]*>/gi,image=>{if(!/\bsrc=["'][^"']*\/logo\.webp["']/i.test(image))return image;const optimized=image.replace(/(src=["'][^"']*\/)logo\.webp(["'])/i,'$1logo-240.webp$2').replace(/\bwidth=["'](?:480|800)["']/i,'width="210"').replace(/\bheight=["'](?:100|166)["']/i,'height="44"');return optimized;});if(p==='index.html'){const performanceHead='<style>'+criticalCss+'</style><link rel="preload" as="style" href="/assets/site.css" fetchpriority="high" onload="this.onload=null;this.rel='+ "'stylesheet'" + '"><noscript><link rel="stylesheet" href="/assets/site.css"></noscript>';html=html.replace(/<link\b(?=[^>]*\brel=["']stylesheet["'])(?=[^>]*\bhref=["'][^"']*site\.css(?:\?[^"']*)?["'])[^>]*>/i,performanceHead);}const dest=path.join(out,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html);
+html=html.replace(/<img\b[^>]*>/gi,image=>{if(!/\bsrc=["'][^"']*\/logo\.webp["']/i.test(image))return image;const optimized=image.replace(/(src=["'][^"']*\/)logo\.webp(["'])/i,'$1logo-240.webp$2').replace(/\bwidth=["'](?:480|800)["']/i,'width="210"').replace(/\bheight=["'](?:100|166)["']/i,'height="44"');return optimized;});if(p==='index.html'){const performanceHead='<style>'+criticalCss+'</style><link rel="preload" as="style" href="/assets/site.css" fetchpriority="high" onload="this.onload=null;this.rel='+ "'stylesheet'" + '"><noscript><link rel="stylesheet" href="/assets/site.css"></noscript>';html=html.replace(/<link\b(?=[^>]*\brel=["']stylesheet["'])(?=[^>]*\bhref=["'][^"']*site\.css(?:\?[^"']*)?["'])[^>]*>/i,performanceHead);}html=textHeaderBrand(html,p);const dest=path.join(out,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html);
 }
 {
  let updated=sitemap.replace('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">');
