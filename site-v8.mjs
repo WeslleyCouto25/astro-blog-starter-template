@@ -73,7 +73,7 @@ export function auditV8(out,pages,mediaDir){
  for(const p of pages){const h=fs.readFileSync(path.join(out,p),'utf8');const main=h.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||'';counts[p]=strip(main).split(/\s+/).filter(Boolean).length;
   if(!h.includes('id="ctb-cookie"')||!h.includes('id="ctb-wa-panel"')||!h.includes('Assessoria Brasil LTDA'))missing.push(p);
   for(const m of h.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)){const o=JSON.parse(m[1]);for(const n of Array.isArray(o)?o:o['@graph']||[o])for(const t of [].concat(n['@type']||[]))schemaTypes[t]=(schemaTypes[t]||0)+1}
-  for(const m of main.matchAll(/<img\b[^>]*>/gi)){if(!/\balt="[^"]+"/i.test(m[0]))imagesWithoutAlt.push(p);if(/\/assets\/comprartccbrasil\/[^"]+\.webp/i.test(m[0])&&!/loading="lazy"/i.test(m[0]))imagesWithoutLazy.push(p)}
+  for(const m of main.matchAll(/<img\b[^>]*>/gi)){if(!/\balt="[^"]+"/i.test(m[0]))imagesWithoutAlt.push(p);if(/\/assets\/comprartccbrasil\/[^"]+\.webp/i.test(m[0])&&!(/loading="lazy"/i.test(m[0])||(/loading="eager"/i.test(m[0])&&/fetchpriority="high"/i.test(m[0]))))imagesWithoutLazy.push(p)}
   if(main.includes('Imagem ilustrativa.'))roundup.push(p);
  }
  const priorities=['index.html','servicos/index.html','como-funciona/index.html','valores/index.html','privacidade/index.html','cookies/index.html','integridade-academica/index.html','servicos/formatacao-abnt/index.html','servicos/metodologia-cientifica/index.html','servicos/orientacao-tcc/index.html','servicos/assessoria-tcc-monografia/index.html','servicos/revisao-academica/index.html','monografia/index.html'];
