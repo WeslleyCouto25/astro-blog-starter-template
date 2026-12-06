@@ -1,0 +1,47 @@
+name: Validate public images after deployment
+on:
+  push:
+    branches: [comprartccbrasil-v5-render]
+    paths: [build-render.mjs, asset-validation.mjs, ".github/workflows/ctb-public-assets.yml", "assets/comprartccbrasil/**"]
+permissions:
+  contents: read
+jobs:
+  public-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Verify deployed HTML, images, HTTPS, MIME and image decoding
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://comprartccbrasil.com.br
+          ua='Mozilla/5.0 (compatible; SEO-Asset-Check/1.0)'
+          for attempt in $(seq 1 24); do
+            if curl -fsSL --max-time 10 "$base/painel-seo/recursos.json" -o /tmp/asset-audit.json && python3 -c 'import json; assert len(json.load(open("/tmp/asset-audit.json"))["assets"]) > 0'; then break; fi
+            sleep 5
+          done
+          test -s /tmp/asset-audit.json
+          curl -fsSL --max-time 30 -A "$ua" "$base/" -o /tmp/home.html
+          grep -Fq 'href="/assets/comprartccbrasil/favicon.png"' /tmp/home.html
+          if grep -q 'srcset="/assets/comprartccbrasil/logo-210.avif"' /tmp/home.html; then echo 'Old deployment still served'; exit 1; fi
+          python3 - <<'PY'
+          import json, urllib.request
+          base="https://comprartccbrasil.com.br"
+          mime={"png":"image/png","webp":"image/webp","avif":"image/avif","ico":"image/x-icon","jpg":"image/jpeg","jpeg":"image/jpeg","svg":"image/svg+xml"}
+          report=json.load(open("/tmp/asset-audit.json"))
+          for item in report["assets"]:
+              url=base+item["url"]
+              req=urllib.request.Request(url,headers={"User-Agent":"SEO-Asset-Check/1.0","Accept":"image/*"})
+              with urllib.request.urlopen(req,timeout=20) as r:
+                  data=r.read()
+                  typ=r.headers.get_content_type()
+                  expected=mime[item["format"]]
+                  assert r.status==200,(url,r.status)
+                  assert typ==expected or item["format"]=="ico" and typ=="image/vnd.microsoft.icon",(url,typ,expected)
+                  assert len(data)==item["bytes"],(url,len(data),item["bytes"])
+                  assert r.url.startswith("https://"),(url,r.url)
+                  print(f"HTTP 200 {typ} {len(data)} bytes {url}")
+          PY
+          curl -fsSL --max-time 20 "$base/robots.txt" | grep -F 'Sitemap: https://comprartccbrasil.com.br/sitemap.xml'
+          curl -fsSL --max-time 20 "$base/sitemap.xml" -o /tmp/sitemap.xml
+          python3 -c 'import xml.etree.ElementTree as E; root=E.parse("/tmp/sitemap.xml").getroot(); assert len(root)==104; print("Sitemap: 104 URLs")'
