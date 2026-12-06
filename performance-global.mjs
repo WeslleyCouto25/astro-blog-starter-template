@@ -35,15 +35,22 @@ export async function preparePerformance(out){
   if(!meta.width||!meta.height)throw Error('Imagem sem dimensões '+name);
   const widths=[360,480,665].filter(w=>w<meta.width);
   const images=[];
+  const originalBytes=fs.statSync(original).size;
   for(const width of widths){
    const file=name.replace(/\.webp$/,'-w'+width+'.webp');
    const target=path.join(dir,file);
-   await sharp(original).resize({width,withoutEnlargement:true}).webp({quality:76,effort:5}).toFile(target);
+   const budget=Math.floor(originalBytes*Math.min(.9,Math.pow(width/meta.width,1.35)));
+   let bytes;
+   for(const quality of [76,72,68,64,60,56]){
+    bytes=await sharp(original).resize({width,withoutEnlargement:true}).webp({quality,effort:6}).toBuffer();
+    if(bytes.length<=budget)break;
+   }
+   if(bytes.length>=originalBytes)throw Error('Variante sem economia '+file);
+   fs.writeFileSync(target,bytes);
    const actual=await sharp(target).metadata();
    if(actual.width!==width)throw Error('Largura incorreta '+file);
-   images.push({url:mediaRoot+file,width,height:actual.height,bytes:fs.statSync(target).size});
+   images.push({url:mediaRoot+file,width,height:actual.height,bytes:bytes.length});
   }
-  const originalBytes=fs.statSync(original).size;
   images.push({url:mediaRoot+name,width:meta.width,height:meta.height,bytes:originalBytes});
   variants.set(mediaRoot+name,{width:meta.width,height:meta.height,images});
  }
