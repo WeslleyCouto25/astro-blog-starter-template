@@ -357,3 +357,55 @@ fs.writeFileSync(path.join(dash,'index.html'),dashboard.replace('</main>',counts
 fs.writeFileSync(path.join(dash,'auditoria.json'),JSON.stringify(report,null,2));
 console.log('SEO_AUDIT '+JSON.stringify(report));
 if(audit.invalidJsonLd.length)throw new Error('JSON-LD inválido após enriquecimento');
+
+// SEO semantico: enriquecimento final, sem alterar CSS, JS publico ou URLs.
+{
+ const origin=base.replace(/\/$/,'');const home=origin+'/';const orgId=home+'#organizacao',webId=home+'#website';
+ const stats={pages:0,articles:0,authorMissing:0,faq:0,breadcrumbs:0,nav:0,catalog:0,existingInvalid:[]};
+ const scripts=()=>/<script\b(?=[^>]*\btype\s*=\s*["']application\/ld\+json["'])[^>]*>([\s\S]*?)<\/script\s*>/gi;
+ const details=()=>/<details\b[^>]*>[\s\S]*?<\/details\s*>/gi;
+ const unescape=s=>String(s).replace(/&(?:amp|quot|apos|lt|gt|nbsp|#\d+|#x[0-9a-f]+);/gi,x=>{let k=x.slice(1,-1).toLowerCase();if(k.startsWith('#')){const n=k[1]==='x'?parseInt(k.slice(2),16):Number(k.slice(1));return Number.isInteger(n)&&n>=0&&n<=0x10ffff?String.fromCodePoint(n):x;}return {amp:'&',quot:'"',apos:"'",lt:'<',gt:'>',nbsp:' '}[k]??x;});
+ const plain=s=>unescape(String(s).replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim();
+ const attrs=t=>Object.fromEntries([...t.matchAll(/([\w:-]+)\s*=\s*(["'])([\s\S]*?)\2/g)].map(m=>[m[1].toLowerCase(),unescape(m[3])]));
+ const meta=(h,k)=>{for(const m of h.matchAll(/<meta\b[^>]*>/gi)){const a=attrs(m[0]);if((a.name||a.property||'').toLowerCase()===k.toLowerCase())return a.content||'';}return '';};
+ const canonical=h=>{for(const m of h.matchAll(/<link\b[^>]*>/gi)){const a=attrs(m[0]);if((a.rel||'').toLowerCase().split(/\s+/).includes('canonical'))return a.href||'';}return '';};
+ const heading=h=>plain(h.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||meta(h,'og:title'));
+ const typ=n=>Array.isArray(n?.['@type'])?n['@type']:typeof n?.['@type']==='string'?[n['@type']]:[];
+ function* nodes(o){if(Array.isArray(o)){for(const v of o)yield* nodes(v);}else if(o&&typeof o==='object'){if(o['@type'])yield o;if(o['@graph'])yield* nodes(o['@graph']);}}
+ function* alltypes(o){if(Array.isArray(o)){for(const v of o)yield* alltypes(v);}else if(o&&typeof o==='object'){yield* typ(o);for(const v of Object.values(o))yield* alltypes(v);}}
+ const encode=o=>JSON.stringify(o).replace(/</g,'\\u003c');
+ const key=u=>new URL(u,home).pathname.replace(/\/index\.html$/,'/').replace(/\/+$/,'')||'/';
+ function qa(h){const out=[];for(const m of h.matchAll(details())){const sm=m[0].match(/<summary\b[^>]*>([\s\S]*?)<\/summary\s*>/i);if(!sm)continue;const q=plain(sm[1].replace(/<span\b[^>]*>\s*\+\s*<\/span>/gi,'')).replace(/\+\s*$/,'').trim();const a=plain(m[0].slice(sm.index+sm[0].length));if(q.endsWith('?')&&a&&!out.some(x=>x[0]===q))out.push([q,a]);}return out;}
+ const insert=(h,section)=>/<\/main\s*>/i.test(h)?h.replace(/<\/main\s*>/i,m=>section+m):h.replace(/<footer\b/i,m=>section+m);
+ function* files(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())yield* files(p);else if(e.isFile()&&p.endsWith('.html'))yield p;}}
+ const indexed=new Map();
+ for(const f of files(out)){const h=fs.readFileSync(f,'utf8'),u=canonical(h);if(!u||/noindex/i.test(meta(h,'robots')+' '+meta(h,'googlebot')))continue;try{if(new URL(u).origin!==origin)continue;}catch{continue;}let docs;try{docs=[...h.matchAll(scripts())].map(m=>JSON.parse(m[1]));}catch{stats.existingInvalid.push(path.relative(out,f));continue;}indexed.set(key(u),{f,h,u,docs});}
+ const hp=indexed.get('/');
+ if(hp){
+  if(!qa(hp.h).length){const faq=indexed.get('/perguntas-frequentes');if(faq){const copied=[...faq.h.matchAll(details())].slice(0,6).map(m=>m[0]);if(copied.length)hp.h=insert(hp.h,'<section class="section" aria-label="Perguntas frequentes"><div class="container narrow"><h2>Perguntas frequentes</h2><div class="faq-stack">'+copied.join('')+'</div></div></section>');}}
+  const services=new Map();
+  for(const [k,p] of indexed){const s=p.docs.flatMap(d=>[...nodes(d)]).find(n=>typ(n).includes('Service'));if(s&&k!=='/')services.set(k,[p.u,s]);}
+  for(const [k,p] of indexed){
+   let {h,u,docs}=p;const title=heading(h),desc=meta(h,'description'),img=meta(h,'og:image');if(!title)continue;
+   const existing=docs.flatMap(d=>[...nodes(d)]),types=new Set(docs.flatMap(d=>[...alltypes(d)])),add=[];
+   for(const n of existing){const t=typ(n);
+    if(t.includes('Organization')&&n.name==='Comprar TCC Brasil')n['@id']??=orgId;
+    if(t.includes('WebSite')){n['@id']??=webId;n.publisher??={'@id':orgId};n.inLanguage??='pt-BR';}
+    if(t.some(x=>['Article','BlogPosting','NewsArticle'].includes(x))){n['@id']??=u+'#article';n.headline??=title;if(desc)n.description??=desc;n.mainEntityOfPage??={'@type':'WebPage','@id':u};n.publisher??={'@id':orgId};n.inLanguage??='pt-BR';if(img)n.image??=img;stats.articles++;if(!n.author)stats.authorMissing++;}
+    if(t.includes('Service')){n['@id']??=u+'#servico';n.url??=u;n.provider??={'@id':orgId};}
+   }
+   if(k==='/'&&!existing.some(n=>typ(n).includes('Organization')))add.push({'@type':'Organization','@id':orgId,name:'Comprar TCC Brasil',url:home});
+   if(k==='/'&&!existing.some(n=>typ(n).includes('WebSite')))add.push({'@type':'WebSite','@id':webId,name:'Comprar TCC Brasil',url:home,publisher:{'@id':orgId},inLanguage:'pt-BR'});
+   if(!existing.some(n=>typ(n).some(t=>['WebPage','AboutPage','ContactPage','CollectionPage','ProfilePage','FAQPage','ItemPage'].includes(t))))add.push({'@type':'WebPage','@id':u+'#webpage',url:u,name:title,...(desc?{description:desc}:{}),isPartOf:{'@id':webId},inLanguage:'pt-BR'});
+   if(k!=='/'&&!types.has('BreadcrumbList')){add.push({'@type':'BreadcrumbList','@id':u+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Início',item:home},{'@type':'ListItem',position:2,name:title,item:u}]});stats.breadcrumbs++;}
+   const questions=qa(h);if(questions.length&&!types.has('FAQPage')){add.push({'@type':'FAQPage','@id':u+'#faq',mainEntity:questions.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});stats.faq++;}
+   if(k==='/'&&!types.has('SiteNavigationElement')){const seen=new Set();for(const nav of h.matchAll(/<nav\b[^>]*>[\s\S]*?<\/nav\s*>/gi))for(const m of nav[0].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi)){const href=attrs(m[1]).href,label=plain(m[2]);if(!href||!label||href.startsWith('#'))continue;let link;try{link=new URL(href,home);}catch{continue;}const target=key(link.href);if(link.origin!==origin||link.search||link.hash||target==='/'||seen.has(target)||!indexed.has(target)||seen.size>=30)continue;seen.add(target);add.push({'@type':'SiteNavigationElement',name:label,url:indexed.get(target).u});stats.nav++;}}
+   if((k==='/'||k==='/servicos')&&!types.has('OfferCatalog')){const hrefs=new Set();for(const m of h.matchAll(/<a\b[^>]*>/gi)){const href=attrs(m[0]).href;if(!href)continue;try{const l=new URL(href,u);if(l.origin===origin)hrefs.add(key(l.href));}catch{}}const offers=[...services].filter(([sk,[su,n]])=>hrefs.has(sk)&&n.name).map(([sk,[su,n]])=>({'@type':'Offer',itemOffered:{'@type':'Service',name:n.name,url:su,provider:{'@id':orgId}}}));if(offers.length){add.push({'@type':'OfferCatalog','@id':u+'#catalogo',name:'Serviços de Comprar TCC Brasil',itemListElement:offers});stats.catalog++;}}
+   let i=0;h=h.replace(scripts(),(full,raw)=>{const doc=docs[i++];return JSON.stringify(doc)===JSON.stringify(JSON.parse(raw))?full:full.replace(raw,encode(doc));});
+   if(add.length){const tag='<script type="application/ld+json">'+encode({'@context':'https://schema.org','@graph':add})+'</script>';h=h.replace(/<\/head\s*>/i,m=>tag+m);}
+   for(const m of h.matchAll(scripts()))JSON.parse(m[1]);if(canonical(h)!==u)throw new Error('Canonical changed: '+u);
+   if(h!==fs.readFileSync(p.f,'utf8'))fs.writeFileSync(p.f,h);stats.pages++;
+  }
+ }
+ console.log('SEMANTIC_SEO '+JSON.stringify(stats));
+}
