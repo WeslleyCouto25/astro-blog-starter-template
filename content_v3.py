@@ -19,7 +19,7 @@ PARTNER_PAGES={'pedagogia','diario-de-campo-estagio','comprar-relatorio-de-estag
 for k in ['pedagogia','educacao-infantil','ensino-fundamental']:TAGS[k]='ped'
 for k in ['administracao','enfermagem','servico-social','direito','tecnologia']:TAGS[k]='mec'
 for k in ['privacidade']:TAGS[k]='priv'
-WHATS='https://wa.me/5541985015756'
+WHATS='https://wa.me/5541985015076'
 
 def refs(slug):
  data=SOURCES.get(TAGS.get(slug,'lei'),[]).copy()
