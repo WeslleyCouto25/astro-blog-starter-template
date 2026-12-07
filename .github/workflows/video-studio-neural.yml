@@ -1,0 +1,120 @@
+name: Piloto audiovisual neural
+on:
+  push:
+    branches: [video-studio-neural-pilot]
+    paths: ['.github/workflows/video-studio-neural.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Dependencias e voz neural
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg espeak-ng fonts-dejavu-core
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q 'kokoro==0.9.4' soundfile pillow
+      - name: Renderizar piloto
+        run: |
+          mkdir -p output
+          cat > /tmp/piloto.py <<'PY'
+          import os, math, subprocess, numpy as np, soundfile as sf
+          from PIL import Image, ImageDraw, ImageFont
+          from kokoro import KPipeline
+          import torch
+          torch.set_num_threads(3)
+          W,H,FPS=720,1280,24
+          bg='#101b30'; white='#f5f7fc'; muted='#a6b8cf'; teal='#56e6ca'; blue='#79a9ff'; gold='#ffcf79'; panel='#182942'; grid='#263650'
+          fontpath='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          regular='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+          from functools import lru_cache
+          @lru_cache(None)
+          def f(size,bold=True): return ImageFont.truetype(fontpath if bold else regular,size)
+          def txt(d,s,x,y,size=40,c=white,bold=True,anchor='mm'): d.text((x,y),s,font=f(size,bold),fill=c,anchor=anchor)
+          def box(d,xy,c=panel,r=18,out=None): d.rounded_rectangle(xy,r,fill=c,outline=out,width=3 if out else 1)
+          def ease(v):
+              v=max(0,min(1,v)); return v*v*(3-2*v)
+          def arrow(d,x,y,X,Y,c,q):
+              X=x+(X-x)*q; Y=y+(Y-y)*q
+              if q>0: 
+                  d.line((x,y,X,Y),fill=c,width=6)
+                  a=math.atan2(Y-y,X-x)
+                  d.polygon([(X,Y),(X-17*math.cos(a-.45),Y-17*math.sin(a-.45)),(X-17*math.cos(a+.45),Y-17*math.sin(a+.45))],fill=c)
+          scenes=[
+          (0,5.5,'TIPOGRAFIA DINÂMICA','Duas coisas podem crescer juntas. Mas será que uma causa a outra?',['Crescer juntos não significa','que um fenômeno causa o outro.']),
+          (5.5,12,'GRÁFICO EXPLICATIVO','Olha só! Em dias quentes, as vendas de sorvete e as idas à piscina aumentam.',['Dias quentes: mais sorvetes','e mais idas à piscina.']),
+          (12,19,'DIAGRAMA ANIMADO','O culpado? O calor! Ele influencia os dois. Chamamos isso de variável de confusão.',['O calor influencia os dois.','Uma possível variável de confusão.']),
+          (19,25.5,'ANIMAÇÃO MATEMÁTICA','Correlação positiva não prova causa. Para descobrir a causa, precisamos de mais evidências.',['Correlação positiva não prova causa.','Investigue outras evidências.']),
+          (25.5,30,'CIÊNCIA EM GRÁFICOS','Gostou? Aprenda pesquisa científica com o Ei Passei!',['Aprenda pesquisa científica.','eipassei.com.br'])]
+          pipeline=KPipeline(lang_code='p',repo_id='hexgrad/Kokoro-82M',device='cpu')
+          for i,(a,b,l,narr,cap) in enumerate(scenes):
+              chunks=[np.asarray(audio,dtype=np.float32) for _,_,audio in pipeline(narr,voice='pm_alex',speed=1.06) if audio is not None]
+              if not chunks: raise RuntimeError('Nenhuma voz neural gerada')
+              audio=np.concatenate(chunks); sf.write(f'/tmp/raw{i}.wav',audio,24000)
+              slot=b-a; tempo=max(1,len(audio)/24000/(slot-.25))
+              subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'/tmp/raw{i}.wav','-af',f'atempo={tempo:.5f},highpass=f=65,acompressor=threshold=0.12:ratio=2:attack=15:release=100,alimiter=limit=0.85,adelay=100,apad,atrim=duration={slot}','-ar','44100','-ac','1',f'/tmp/audio{i}.wav'],check=True)
+          with open('/tmp/concat.txt','w') as o: o.write('\n'.join(f"file '/tmp/audio{i}.wav'" for i in range(5)))
+          subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i','/tmp/concat.txt','-c:a','pcm_s16le','/tmp/voice.wav'],check=True)
+          base=Image.new('RGB',(W,H),bg); g=ImageDraw.Draw(base)
+          for x in range(40,W,40):g.line((x,145,x,1000),fill='#152239')
+          for y in range(145,1000,40):g.line((40,y,680,y),fill='#152239')
+          def frame(t):
+              i=next((j for j,s in enumerate(scenes) if t<s[1]),4); a,b,label,_,cap=scenes[i]; u=t-a
+              im=base.copy();d=ImageDraw.Draw(im)
+              txt(d,'EiPassei',48,66,32,anchor='lm');txt(d,'CIÊNCIA EM GRÁFICOS',672,66,17,muted,anchor='rm')
+              for j in range(5):box(d,(48+126*j,120,164+126*j,127),teal if j<=i else grid,4)
+              txt(d,f'0{i+1} / {label}',48,175,20,teal,anchor='lm')
+              if i==0:
+                  for j,(s,c,y,z) in enumerate([('CORRELAÇÃO',white,326,66),('NÃO É',gold,432,78),('CAUSA.',teal,551,105)]):
+                      q=ease((u-j*.43)/.65)
+                      if q>.03: txt(d,s,360,y+int(45*(1-q)),z,c)
+                  box(d,(80,665,640,870));q=ease((u-1.9)/1.1);arrow(d,125,817,292,717,blue,q);txt(d,'≠',360,768,74,gold);txt(d,'?',510,768,85,gold)
+              elif i==1:
+                  txt(d,'Duas curvas sobem.',360,277,44);txt(d,'Mas por quê?',360,337,32,muted)
+                  x0,y0=106,810;d.line((x0,425,x0,y0,622,y0),fill=muted,width=3)
+                  for k in range(1,5):d.line((x0,y0-k*80,622,y0-k*80),fill=grid,width=2)
+                  for k,(v,c) in enumerate(zip([[50,95,134,220,310],[30,90,155,198,274]],[teal,blue])):
+                      q=ease((u-.3-k*.5)/2.5)*4;pts=[(151+j*105,y0-vv) for j,vv in enumerate(v)]
+                      for j in range(4):
+                          p=max(0,min(1,q-j))
+                          if p>0:
+                              ax,ay=pts[j];bx,by=pts[j+1];d.line((ax,ay,ax+(bx-ax)*p,ay+(by-ay)*p),fill=c,width=8);d.ellipse((ax-6,ay-6,ax+6,ay+6),fill=c)
+                  txt(d,'● Sorvetes',105,884,25,teal,anchor='lm');txt(d,'● Piscina',400,884,25,blue,anchor='lm');txt(d,'Dados hipotéticos · sem escala real',360,947,20,muted,False)
+              elif i==2:
+                  txt(d,'Uma terceira variável',360,270,42);txt(d,'pode explicar a associação.',360,328,27,muted)
+                  box(d,(226,386,494,502),out=teal);txt(d,'CALOR',360,445,48,teal)
+                  for j,(xx,lab,c) in enumerate([(190,'SORVETES',teal),(530,'PISCINA',blue)]):
+                      q=ease((u-1-j*.5)/.8);arrow(d,360,502,xx,650,c,q)
+                      if q>.1:box(d,(xx-130,660,xx+130,770),out=c);txt(d,lab,xx,715,29,c)
+                  if u>3:txt(d,'Variável de confusão',360,865,36,gold)
+              elif i==3:
+                  txt(d,'A matemática ajuda.',360,270,42);box(d,(78,395,642,601));txt(d,'r > 0',360,481,103,teal);txt(d,'CORRELAÇÃO POSITIVA',360,558,24,muted)
+                  if u>1:txt(d,'≠',360,666,92,gold)
+                  if u>2:txt(d,'CAUSALIDADE',360,760,56)
+                  if u>3:txt(d,'Investigue outras evidências.',360,860,27,muted)
+              else:
+                  d.ellipse((286,350,434,498),outline=teal,width=6);d.line((320,425,346,455,405,394),fill=teal,width=9)
+                  txt(d,'PESQUISA',360,600,69);txt(d,'SEM COMPLICAÇÃO',360,680,42,teal);box(d,(119,781,601,856),out=teal);txt(d,'eipassei.com.br',360,819,34)
+              box(d,(48,1010,672,1140),'#080f1d')
+              for j,s in enumerate(cap):txt(d,s,360,1055+j*43,25,white if j==0 else teal)
+              txt(d,'PILOTO · VOZ NEURAL',48,1190,18,muted,anchor='lm');txt(d,f'{int(t):02d}s / 30s',672,1190,18,muted,anchor='rm')
+              return im
+          cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i','/tmp/voice.wav','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-t','30','-movflags','+faststart','output/eipassei_neural_30s.mp4']
+          p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
+          for j in range(FPS*30):p.stdin.write(frame(j/FPS).tobytes())
+          p.stdin.close()
+          if p.wait(): raise RuntimeError('Falha no FFmpeg')
+          PY
+          python /tmp/piloto.py
+          ffprobe -v error -show_entries stream=codec_name,width,height:format=duration,size -of json output/eipassei_neural_30s.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eipassei-neural-piloto
+          path: output/eipassei_neural_30s.mp4
+          retention-days: 1
+          if-no-files-found: error
