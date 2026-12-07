@@ -10,9 +10,6 @@ BASE = "https://comprartccemonografia.com.br"
 PHONE = "5541985015076"
 PHONE_LABEL = "+55 (41) 98501-5076"
 WHATSAPP = "https://wa.me/" + PHONE + "?text=Ol%C3%A1%2C%20quero%20solicitar%20um%20or%C3%A7amento%20de%20apoio%20acad%C3%AAmico."
-ALT_PHONE = "5521981947387"
-ALT_PHONE_LABEL = "+55 (21) 98194-7387"
-ALT_WHATSAPP = "https://wa.me/" + ALT_PHONE + "?text=Ol%C3%A1%2C%20quero%20solicitar%20um%20or%C3%A7amento%20de%20apoio%20acad%C3%AAmico."
 CONTACT_HOURS = "Atendimento on-line pelo WhatsApp."
 ORG_NAME = "Comprar TCC e Monografia"
 
@@ -840,7 +837,7 @@ def body_html(page):
     elif page["kind"] == "articles":
         content = article_cards()
     elif page["kind"] == "contact":
-        content = '<div class="contact-card"><p class="eyebrow eyebrow-blue">WHATSAPP PRINCIPAL</p><h2>' + PHONE_LABEL + '</h2><p>Converse com a equipe sobre o serviço e o escopo do atendimento.</p><p class="contact-hours">' + esc(CONTACT_HOURS) + '</p><a class="button button-primary" href="' + WHATSAPP + '" target="_blank" rel="noopener noreferrer">Conversar pelo WhatsApp</a><p class="secondary-contact">Canal alternativo: <a href="' + ALT_WHATSAPP + '" target="_blank" rel="noopener noreferrer">' + ALT_PHONE_LABEL + '</a></p></div>' + render_blocks(page["blocks"]) + '<div class="editor-callout"><strong>Antes de enviar</strong><p>Remova dados de terceiros e compartilhe somente o material necessário para explicar a demanda.</p></div>'
+        content = '<div class="contact-card"><p class="eyebrow eyebrow-blue">WHATSAPP</p><h2>' + PHONE_LABEL + '</h2><p>Converse com a equipe sobre o serviço e o escopo do atendimento.</p><p class="contact-hours">' + esc(CONTACT_HOURS) + '</p><a class="button button-primary" href="' + WHATSAPP + '" target="_blank" rel="noopener noreferrer">Conversar pelo WhatsApp</a></div>' + render_blocks(page["blocks"]) + '<div class="editor-callout"><strong>Antes de enviar</strong><p>Remova dados de terceiros e compartilhe somente o material necessário para explicar a demanda.</p></div>'
     else:
         content = render_blocks(page.get("blocks",[]))
     if page.get("faqs"):
