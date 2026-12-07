@@ -4,8 +4,8 @@ from html import escape
 from pathlib import Path
 import hashlib, json, re, textwrap, xml.etree.ElementTree as ET
 EMAIL='contato@relatorioestagio.com.br'
-PHONE='+55 41 98501-5756'
-WA='https://wa.me/5541985015756'
+PHONE='+55 41 98501-5076'
+WA='https://wa.me/5541985015076'
 ADDRESS='Praia de Botafogo, 300, C56, sala 28, Botafogo, Rio de Janeiro – RJ, CEP 22250-905, Brasil'
 TEAM=[('Tatiane Regiane da Silva','Advogada','Área jurídica','Leitura de orientações institucionais, organização de dúvidas sobre documentos e responsabilidades das partes no estágio, dentro do escopo contratado.'),('Aloísio Fernandes dos Santos','Contador','Contabilidade','Orientação na organização de registros, análise de rotinas contábeis e apresentação das atividades efetivamente desenvolvidas no campo.'),('Pedro Rodrigues Sampaio','Pedagogo','Pedagogia','Apoio à organização das observações, planejamento didático, regência e reflexão sobre a prática docente.'),('Talita Ferreira de Souza','Tecnologista','Tecnologia','Orientação na documentação de processos, atividades técnicas e critérios de organização de relatos de experiência profissional.'),('Júlio Schneider Campão','Engenheiro','Engenharia','Apoio à estruturação de relatos técnicos, descrição de processos, delimitação de atividades e análise de evidências autorizadas.')]
 
@@ -51,7 +51,7 @@ def finalize(out,pages,base):
   u=ET.SubElement(root,'{'+ns+'}url');ET.SubElement(u,'{'+ns+'}loc').text=base+'/'+slug+'/'
  tree.write(out/'sitemap.xml',encoding='utf-8',xml_declaration=True)
  search=json.loads((assets/'search.json').read_text());search.extend({'title':lookup[x][0],'url':'/'+x+'/','category':lookup[x][1],'description':lookup[x][0]} for x in ['professores','relatorios-de-atendimento']);(assets/'search.json').write_text(json.dumps(search,ensure_ascii=False))
- organization={'@type':'Organization','@id':base+'/#organization','name':'Relatório Estágio Pronto','url':base+'/','logo':{'@type':'ImageObject','url':base+'/assets/icon-brand.webp','width':256,'height':256},'email':EMAIL,'telephone':'+5541985015756','address':{'@type':'PostalAddress','streetAddress':'Praia de Botafogo, 300, C56, sala 28','addressLocality':'Rio de Janeiro','addressRegion':'RJ','postalCode':'22250-905','addressCountry':'BR'},'contactPoint':{'@type':'ContactPoint','contactType':'atendimento ao estudante','telephone':'+5541985015756','email':EMAIL,'availableLanguage':'pt-BR'}}
+ organization={'@type':'Organization','@id':base+'/#organization','name':'Relatório Estágio Pronto','url':base+'/','logo':{'@type':'ImageObject','url':base+'/assets/icon-brand.webp','width':256,'height':256},'email':EMAIL,'telephone':'+5541985015076','address':{'@type':'PostalAddress','streetAddress':'Praia de Botafogo, 300, C56, sala 28','addressLocality':'Rio de Janeiro','addressRegion':'RJ','postalCode':'22250-905','addressCountry':'BR'},'contactPoint':{'@type':'ContactPoint','contactType':'atendimento ao estudante','telephone':'+5541985015076','email':EMAIL,'availableLanguage':'pt-BR'}}
  def fragment(s,html):return BeautifulSoup(html,'html.parser')
  for f in out.rglob('*.html'):
   s=BeautifulSoup(f.read_text(),'html.parser'); slug='' if f==out/'index.html' else '404' if f.name=='404.html' else f.parent.name
