@@ -48,7 +48,7 @@ def faq_section(s, indexes=None):
         for answer in answers:
             p=s.new_tag('p');p.string=answer;detail.append(p)
         section.append(detail)
-    section.append(fragment('<p><a href="https://wa.me/5541985015756" target="_blank" rel="noopener noreferrer">Ainda tem dúvidas? Converse diretamente com um atendente pelo WhatsApp.</a></p>'))
+    section.append(fragment('<p><a href="https://wa.me/5541985015076" target="_blank" rel="noopener noreferrer">Ainda tem dúvidas? Converse diretamente com um atendente pelo WhatsApp.</a></p>'))
     return section
 
 def apply(out):
