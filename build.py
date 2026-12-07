@@ -123,3 +123,172 @@ apply_design(OUT)
 
 from performance import apply as optimize_performance
 optimize_performance(OUT)
+
+# SEO semantico: enriquecimento final de HTML, sem CSS, JS ou dependencias novas.
+def semantic_seo_release(root, origin, brand, org_fragment, faq_source=None, ratings=False):
+    import json as j, re as r
+    from pathlib import Path
+    from html import unescape, escape
+    from urllib.parse import urlsplit, urljoin
+    root=Path(root); origin=origin.rstrip('/'); home=origin+'/'; orgid=home+org_fragment; webid=home+'#website'
+    scripts=r.compile(r'<script\b(?=[^>]*\btype\s*=\s*["\']application/ld\+json["\'])[^>]*>([\s\S]*?)</script\s*>',r.I)
+    details=r.compile(r'<details\b[^>]*>[\s\S]*?</details\s*>',r.I)
+    def attrs(tag):
+        return {k.lower():unescape(v) for k,_,v in r.findall(r'([\w:-]+)\s*=\s*(["\'])(.*?)\2',tag,r.S)}
+    def plain(s):
+        return ' '.join(unescape(r.sub(r'<[^>]+>',' ',s)).split())
+    def meta(h,key):
+        for tag in r.findall(r'<meta\b[^>]*>',h,r.I):
+            d=attrs(tag)
+            if d.get('name',d.get('property','')).lower()==key.lower():return d.get('content','')
+        return ''
+    def canonical(h):
+        for tag in r.findall(r'<link\b[^>]*>',h,r.I):
+            d=attrs(tag)
+            if 'canonical' in d.get('rel','').lower().split():return d.get('href','')
+        return ''
+    def heading(h):
+        m=r.search(r'<h1\b[^>]*>([\s\S]*?)</h1>',h,r.I)
+        return plain(m.group(1)) if m else meta(h,'og:title')
+    def typ(n):
+        t=n.get('@type',[]) if isinstance(n,dict) else []
+        return [t] if isinstance(t,str) else t if isinstance(t,list) else []
+    def nodes(o):
+        if isinstance(o,list):
+            for v in o:yield from nodes(v)
+        elif isinstance(o,dict):
+            if '@type' in o:yield o
+            if '@graph' in o:yield from nodes(o['@graph'])
+    def alltypes(o):
+        if isinstance(o,dict):
+            yield from typ(o)
+            for v in o.values():yield from alltypes(v)
+        elif isinstance(o,list):
+            for v in o:yield from alltypes(v)
+    def encode(o):
+        return j.dumps(o,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    def qas(h):
+        result=[]
+        for m in details.finditer(h):
+            sm=r.search(r'<summary\b[^>]*>([\s\S]*?)</summary\s*>',m.group(),r.I)
+            if not sm:continue
+            q=plain(r.sub(r'<span\b[^>]*>\s*\+\s*</span>','',sm.group(1),flags=r.I)).rstrip('+').strip()
+            a=plain(m.group()[sm.end():])
+            if q.endswith('?') and a:result.append((q,a))
+        return list(dict.fromkeys(result))
+    def insert(h,section):
+        h2,n=r.subn(r'</main\s*>',lambda m:section+m.group(),h,count=1,flags=r.I)
+        if not n:h2,n=r.subn(r'<footer\b',lambda m:section+m.group(),h,count=1,flags=r.I)
+        return h2
+    def navlinks(h):
+        result={}
+        for nav in r.findall(r'<nav\b[^>]*>[\s\S]*?</nav\s*>',h,r.I):
+            for m in r.finditer(r'<a\b([^>]*)>([\s\S]*?)</a\s*>',nav,r.I):
+                href=attrs(m.group(1)).get('href',''); label=plain(m.group(2))
+                if not href or href.startswith(('#','mailto:','tel:','javascript:')) or not label:continue
+                url=urljoin(home,href)
+                if urlsplit(url).netloc!=urlsplit(home).netloc or urlsplit(url).query or urlsplit(url).fragment:continue
+                key=urlsplit(url).path.rstrip('/') or '/'
+                if key!='/':result.setdefault(key,label)
+        return result
+    def pagekey(url):return urlsplit(url).path.rstrip('/') or '/'
+    pages={}; invalid=[]; indexable=0
+    for f in sorted(root.rglob('*.html')):
+        h=f.read_text(encoding='utf-8'); u=canonical(h)
+        if not u or urlsplit(u).netloc!=urlsplit(home).netloc or 'noindex' in meta(h,'robots').lower() or 'noindex' in meta(h,'googlebot').lower():continue
+        indexable+=1
+        try:docs=[j.loads(m.group(1)) for m in scripts.finditer(h)]
+        except ValueError:invalid.append(str(f.relative_to(root)));continue
+        pages[pagekey(u)]=(f,h,u,docs)
+    if '/' not in pages:
+        print('SEMANTIC_SEO skipped: no indexable canonical homepage');return
+    hf,hh,hu,hd=pages['/']
+    org=next((n for doc in hd for n in nodes(doc) if 'Organization' in typ(n) and n.get('name')==brand),None)
+    if org and org.get('@id'):orgid=org['@id']
+    website=next((n for doc in hd for n in nodes(doc) if 'WebSite' in typ(n)),None)
+    if website and website.get('@id'):webid=website['@id']
+    if faq_source and not qas(hh):
+        faqfile=root/faq_source
+        if faqfile.is_file():
+            copy=details.findall(faqfile.read_text(encoding='utf-8'))[:6]
+            if copy:
+                hh=insert(hh,'<section class="ep-shell" aria-label="Perguntas frequentes"><h2>Perguntas frequentes</h2><div class="faqs">'+''.join(copy)+'</div></section>')
+                pages['/']=(hf,hh,hu,hd)
+    services={}
+    for k,(f,h,u,docs) in pages.items():
+        n=next((n for doc in docs for n in nodes(doc) if 'Service' in typ(n)),None)
+        if n and k!='/':services[k]=(u,n)
+    counts={'pages':0,'articles':0,'author_missing':0,'faq':0,'breadcrumbs':0,'nav':0,'catalog':0,'ratings':0,'existing_invalid':invalid}
+    for k,(f,h,u,docs) in pages.items():
+        title=heading(h); desc=meta(h,'description'); image=meta(h,'og:image'); existing=[n for doc in docs for n in nodes(doc)]; additions=[]
+        types={t for doc in docs for t in alltypes(doc)}
+        if not title:continue
+        for n in existing:
+            ts=typ(n)
+            if 'Organization' in ts and n.get('name')==brand:
+                n.setdefault('@id',orgid)
+            if 'WebSite' in ts:
+                n.setdefault('@id',webid);n.setdefault('publisher',{'@id':orgid});n.setdefault('inLanguage','pt-BR')
+            if set(ts)&{'Article','BlogPosting','NewsArticle'}:
+                n.setdefault('@id',u+'#article');n.setdefault('headline',title);n.setdefault('description',desc) if desc else None
+                n.setdefault('mainEntityOfPage',{'@type':'WebPage','@id':u});n.setdefault('publisher',{'@id':orgid});n.setdefault('inLanguage','pt-BR')
+                if image:n.setdefault('image',image)
+                counts['articles']+=1
+                if not n.get('author'):counts['author_missing']+=1
+            if 'Service' in ts:
+                n.setdefault('@id',u+'#service');n.setdefault('url',u);n.setdefault('provider',{'@id':orgid})
+        if k=='/':
+            if org is None:additions.append({'@type':'Organization','@id':orgid,'name':brand,'url':home})
+            if website is None:additions.append({'@type':'WebSite','@id':webid,'name':brand,'url':home,'publisher':{'@id':orgid},'inLanguage':'pt-BR'})
+        webtypes={'WebPage','AboutPage','ContactPage','CollectionPage','ProfilePage','FAQPage','SearchResultsPage','ItemPage'}
+        if not any(set(typ(n))&webtypes for n in existing):
+            p={'@type':'WebPage','@id':u+'#webpage','url':u,'name':title,'isPartOf':{'@id':webid},'inLanguage':'pt-BR'}
+            if desc:p['description']=desc
+            additions.append(p)
+        if k.startswith('/post/') and not any(set(typ(n))&{'Article','BlogPosting','NewsArticle'} for n in existing) and meta(h,'og:type')=='article':
+            n={'@type':'BlogPosting','@id':u+'#article','headline':title,'mainEntityOfPage':{'@type':'WebPage','@id':u},'publisher':{'@id':orgid},'inLanguage':'pt-BR'}
+            if desc:n['description']=desc
+            if image:n['image']=image
+            for prop,key in [('datePublished','article:published_time'),('dateModified','article:modified_time')]:
+                val=meta(h,key)
+                if val and r.match(r'^\d{4}-\d{2}-\d{2}',val):n[prop]=val
+            additions.append(n);counts['articles']+=1;counts['author_missing']+=1
+        if k!='/' and 'BreadcrumbList' not in types:
+            items=[{'@type':'ListItem','position':1,'name':'Início','item':home}]
+            if k.startswith('/post/') and '/blog' in pages:items.append({'@type':'ListItem','position':2,'name':'Blog','item':pages['/blog'][2]})
+            items.append({'@type':'ListItem','position':len(items)+1,'name':title,'item':u})
+            additions.append({'@type':'BreadcrumbList','@id':u+'#breadcrumb','itemListElement':items});counts['breadcrumbs']+=1
+        qa=qas(h)
+        if qa and 'FAQPage' not in types:
+            additions.append({'@type':'FAQPage','@id':u+'#faq','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in qa]});counts['faq']+=1
+        if k=='/':
+            links=navlinks(h)
+            if 'SiteNavigationElement' not in types:
+                for target,label in list(links.items())[:30]:
+                    if target in pages:
+                        additions.append({'@type':'SiteNavigationElement','name':label,'url':pages[target][2]});counts['nav']+=1
+        if k in ('/','/servicos','/servicos-cientificos') and 'OfferCatalog' not in types:
+            hrefs={pagekey(urljoin(u,attrs(m).get('href',''))) for m in r.findall(r'<a\b[^>]*>',h,r.I) if attrs(m).get('href')}
+            offers=[{'@type':'Offer','itemOffered':{'@type':'Service','name':n['name'],'url':su,'provider':{'@id':orgid}}} for sk,(su,n) in services.items() if sk in hrefs and n.get('name')]
+            if offers:additions.append({'@type':'OfferCatalog','@id':u+'#catalogo','name':'Serviços de '+brand,'itemListElement':offers});counts['catalog']+=1
+        if ratings and (k=='/' or k in ('/assessoria','/comprar-relatorio-de-estagio','/quanto-custa-assessoria','/revisao-relatorio-de-estagio')):
+            section='<section class="commercial-section" aria-label="Avaliações do atendimento"><h2>Avaliações dos clientes</h2><p><strong>4,09 de 5</strong> — 224 avaliações do atendimento da Relatório Estágio Pronto, informadas pela empresa.</p><p>5 estrelas: 86; 4 estrelas: 74; 3 estrelas: 63; 2 estrelas: 1; 1 estrela: 0.</p></section>'
+            if 'aria-label="Avaliações do atendimento"' not in h:
+                h=insert(h,section);counts['ratings']+=1
+        it=iter(docs)
+        def rewrite(m):
+            doc=next(it)
+            if doc==j.loads(m.group(1)):return m.group()
+            return m.group().replace(m.group(1),encode(doc),1)
+        h=scripts.sub(rewrite,h)
+        if additions:
+            data={'@context':'https://schema.org','@graph':additions}
+            tag='<script type="application/ld+json">'+encode(data)+'</script>'
+            h=r.sub(r'</head\s*>',lambda m:tag+m.group(),h,count=1,flags=r.I)
+        for m in scripts.finditer(h):j.loads(m.group(1))
+        assert canonical(h)==u
+        if h!=f.read_text(encoding='utf-8'):f.write_text(h,encoding='utf-8')
+        counts['pages']+=1
+    print('SEMANTIC_SEO '+j.dumps(counts,ensure_ascii=False))
+
+semantic_seo_release(OUT, BASE, NAME, '#organization', ratings=True)
