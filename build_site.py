@@ -1136,3 +1136,47 @@ def semantic_seo_release(root, origin, brand, org_fragment, faq_source=None, rat
 
 if __name__ == '__main__':
     semantic_seo_release(DIST, BASE, ORG_NAME, '#organization')
+
+
+# ANALYTICS_RELEASE: GA4 com consentimento básico, sem integração de Ads.
+def analytics_release(root):
+    import json as _json, re as _re
+    from pathlib import Path as _Path
+    cfg=_json.loads("{\"id\":\"G-DNWJZ0E0K9\",\"key\":\"cctm-cookie-consent-v1\",\"newkey\":\"cctm-cookie-consent-v2\",\"asset\":\"assets/js/site.js\",\"legal\":[\"politica-de-cookies/index.html\",\"politica-de-privacidade/index.html\"],\"replace\":[[\"Este site não carrega ferramentas de análise ou publicidade.\",\"O Google Analytics é carregado somente quando você autoriza Análise. Não usamos publicidade.\"],[\"Nenhuma ferramenta de medição ou publicidade está conectada nesta versão.\",\"A categoria Análise ativa o Google Analytics; publicidade permanece desativada.\"],[\"Nenhuma ferramenta de medição está conectada.\",\"Google Analytics, somente com autorização.\"],[\"O site não utiliza ferramentas de análise de audiência, publicidade ou rastreamento de comportamento. O banner de consentimento é funcional; as categorias opcionais permanecem sem scripts conectados.\",\"O Google Analytics mede a audiência somente após autorização; não há publicidade ou remarketing.\"],[\"Análise: opção apresentada no painel, sem ferramenta de medição conectada nesta versão.\",\"Análise: medição de audiência pelo Google Analytics após autorização.\"],[\"O site não possui cadastro, área de usuário, pagamento, envio de arquivos ou ferramenta de medição de audiência.\",\"O site não possui cadastro, área de usuário, pagamento ou envio de arquivos. A medição de audiência depende da autorização do visitante.\"],[\"No protótipo, nenhuma ferramenta de análise ou publicidade está conectada.\",\"O Google Analytics é ativado mediante autorização de Análise. Publicidade permanece desativada.\"]],\"note\":\"O Google Analytics 4 mede visitas, páginas, origem do tráfego, localização aproximada, dispositivos e interações de navegação quando você autoriza a categoria de estatísticas. A medição não é necessária para acessar o site. Não ativamos personalização de anúncios ou remarketing no código. Você pode recusar ou revogar a escolha nas preferências de cookies. Os cookies de medição incluem _ga e _ga_*. A escolha é armazenada localmente; a duração dos cookies e a retenção dos dados dependem também das configurações do Google Analytics. O tratamento pode envolver transferência internacional ao Google. Consulte https://policies.google.com/privacy?hl=pt-BR e https://support.google.com/analytics/answer/6004245?hl=pt-BR.\",\"panel\":\"\",\"js\":\"(()=>{\\\"use strict\\\";const id=\\\"G-DNWJZ0E0K9\\\",key=\\\"cctm-cookie-consent-v2\\\",field=\\\"analytics\\\",disable=\\\"ga-disable-\\\"+id;let started=false,allowed=false,queued=false;\\nwindow[disable]=true;\\nconst read=()=>{try{const v=JSON.parse(localStorage.getItem(key)||\\\"null\\\"),t=Number.isFinite(v?.at)?v.at:Date.parse(v?.savedAt||\\\"\\\");return v?.[field]===true&&Number.isFinite(t)&&Date.now()>=t&&Date.now()-t<180*864e5}catch{return false}};\\nconst deny={ad_storage:\\\"denied\\\",ad_user_data:\\\"denied\\\",ad_personalization:\\\"denied\\\",analytics_storage:\\\"denied\\\"};\\nconst grant={...deny,analytics_storage:\\\"granted\\\"};\\nconst loc=()=>location.origin+location.pathname;\\nconst ref=()=>{try{const u=new URL(document.referrer);return u.origin===location.origin?u.origin+u.pathname:u.origin+\\\"/\\\"}catch{return \\\"\\\"}};\\nfunction purge(){for(const c of document.cookie.split(\\\";\\\")){const n=c.split(\\\"=\\\")[0].trim();if(!/^_ga(?:_|$)/.test(n))continue;for(const d of [\\\"\\\",location.hostname,location.hostname.replace(/^www\\\\./,\\\"\\\")])document.cookie=n+\\\"=; Max-Age=0; Path=/; SameSite=Lax\\\"+(d?\\\"; Domain=\\\"+d:\\\"\\\")}}\\nfunction start(){if(started||!read())return;started=true;window[disable]=false;window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};gtag(\\\"consent\\\",\\\"default\\\",deny);gtag(\\\"consent\\\",\\\"update\\\",grant);gtag(\\\"js\\\",new Date());gtag(\\\"set\\\",\\\"ads_data_redaction\\\",true);gtag(\\\"set\\\",\\\"url_passthrough\\\",false);gtag(\\\"config\\\",id,{allow_google_signals:false,allow_ad_personalization_signals:false,send_page_view:false,page_location:loc(),page_referrer:ref()});gtag(\\\"event\\\",\\\"page_view\\\",{send_to:id,page_location:loc(),page_referrer:ref()});const s=document.createElement(\\\"script\\\");s.async=true;s.src=\\\"https://www.googletagmanager.com/gtag/js?id=\\\"+encodeURIComponent(id);document.head.appendChild(s)}\\nfunction sync(){const ok=read();if(ok===allowed&&(!ok||started||queued))return;allowed=ok;window[disable]=!ok;if(!ok){if(started&&typeof window.gtag===\\\"function\\\")gtag(\\\"consent\\\",\\\"update\\\",deny);purge();return}if(started){gtag(\\\"consent\\\",\\\"update\\\",grant);return}if(!queued){queued=true;const go=()=>{queued=false;if(read())start()};if(document.readyState===\\\"complete\\\")setTimeout(go,0);else window.addEventListener(\\\"load\\\",go,{once:true})}}\\nfunction event(name){if(allowed&&started&&read()&&typeof window.gtag===\\\"function\\\")gtag(\\\"event\\\",name,{send_to:id,page_location:loc()})}\\ndocument.addEventListener(\\\"click\\\",e=>{const b=e.target.closest?.(\\\"a[href]\\\");if(b){try{const u=new URL(b.href);if([\\\"wa.me\\\",\\\"api.whatsapp.com\\\",\\\"web.whatsapp.com\\\",\\\"www.whatsapp.com\\\"].includes(u.hostname)||u.protocol===\\\"whatsapp:\\\")event(\\\"whatsapp_click\\\")}catch{}}queueMicrotask(sync)});\\ndocument.addEventListener(\\\"submit\\\",e=>{if(e.target instanceof HTMLFormElement&&e.target.matches(\\\"#leadform,.lead-form,.home-lead-form,[data-whatsapp]\\\"))event(\\\"quote_form_submit\\\")},true);\\ndocument.addEventListener(\\\"ctb:consent\\\",sync);window.addEventListener(\\\"storage\\\",e=>{if(e.key===key||e.key===null)sync()});window.addEventListener(\\\"pageshow\\\",sync);\\n\\nsync()})();\"}")
+    root=_Path(root)
+    if cfg['asset']:
+        asset=root/cfg['asset']
+        assert asset.is_file(), str(asset)
+        old=asset.read_text(encoding='utf-8')
+        assert cfg['key'] in old, 'Controlador de consentimento não localizado'
+        updated=old.replace(cfg['key'],cfg['newkey'])
+        if 'cctm-cookie-consent' in cfg['key']:
+            updated=updated.replace('return JSON.parse(localStorage.getItem(cookieKey) || "null");','const v=JSON.parse(localStorage.getItem(cookieKey)||"null"); const t=Date.parse(v?.savedAt||""); return Number.isFinite(t)&&Date.now()>=t&&Date.now()-t<180*864e5?v:null;')
+        asset.write_text(updated,encoding='utf-8')
+    dest=root/'assets'/'analytics-consent-v1.js'
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    dest.write_text(cfg['js'],encoding='utf-8')
+    count=0; conflicts=[]
+    for p in sorted(root.rglob('*.html')):
+        h=p.read_text(encoding='utf-8')
+        if not _re.search(r'</body\s*>',h,_re.I) or _re.search(r'<meta\b[^>]*name=["\']robots["\'][^>]*content=["\'][^"\']*noindex',h,_re.I):continue
+        if not _re.search(r'<link\b[^>]*rel=["\']canonical["\']',h,_re.I):continue
+        if _re.search(r'<script\b[^>]*src=["\'][^"\']*(?:googletagmanager\.com/(?:gtag/js|gtm\.js)|google-analytics\.com/analytics\.js)',h,_re.I):
+            conflicts.append(str(p.relative_to(root)));continue
+        h=h.replace(cfg['key'],cfg['newkey'])
+        for a,b in cfg['replace']:h=h.replace(a,b)
+        if cfg['asset']:
+            h=h.replace('/'+cfg['asset']+'"','/'+cfg['asset']+'?v=ga4-1"').replace("/"+cfg['asset']+"'",'/'+cfg['asset']+"?v=ga4-1'")
+        else:
+            button='<button type="button" data-rep-analytics-settings style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Preferências de cookies</button>'
+            h=_re.sub(r'</footer\s*>',lambda m:button+m.group(),h,count=1,flags=_re.I)
+        if p.relative_to(root).as_posix() in cfg['legal']:
+            note='<section><h2>Medição de audiência e consentimento</h2><p>'+cfg['note']+'</p></section>'
+            h=_re.sub(r'</main\s*>',lambda m:note+m.group(),h,count=1,flags=_re.I)
+        tag=cfg['panel']+'<script defer src="/assets/analytics-consent-v1.js"></script>'
+        h=_re.sub(r'</body\s*>',lambda m:tag+m.group(),h,count=1,flags=_re.I)
+        p.write_text(h,encoding='utf-8');count+=1
+    print('ANALYTICS_RELEASE '+_json.dumps({'pages':count,'measurement_id':cfg['id'],'existing_tag_conflicts':conflicts,'consent':'basic','ads':False},ensure_ascii=False))
+
+if __name__ == '__main__':
+    analytics_release(DIST)
