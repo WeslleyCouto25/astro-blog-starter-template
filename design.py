@@ -2,7 +2,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 import json
 
-WA = 'https://wa.me/5541985015756'
+WA = 'https://wa.me/5541985015076'
 ICON = '<svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 11.6a8.8 8.8 0 0 1-12.9 7.8L3 21l1.5-4.9A8.8 8.8 0 1 1 20.8 11.6Z"/><path d="M8.1 7.8c-.8.2-1 1.1-.6 2.3 1 2.7 3.3 4.9 5.9 5.6 1.2.3 2.1 0 2.3-.8l.2-.8-2.4-1.3-.9 1c-1.6-.7-2.8-1.9-3.4-3.4l1-.9-1.2-2.3Z"/></svg>'
 
 
