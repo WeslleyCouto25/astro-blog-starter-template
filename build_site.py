@@ -1177,3 +1177,332 @@ def analytics_release(root):
 
 if __name__ == '__main__':
     analytics_release(DIST)
+
+
+# SEMANTIC_PAA_V2 - page-specific visible answers and coherent Schema.org graph.
+def semantic_paa_v2(root):
+    from xml.etree import ElementTree as ET
+    from html.parser import HTMLParser
+    from copy import deepcopy
+    qas = {
+        "index.html": [
+            ("O que está incluído na assessoria acadêmica para TCC e monografia?", "A assessoria pode incluir orientação para delimitar o tema e o método, revisão de texto, formatação conforme o manual da instituição e apoio didático à análise de dados. O estudante desenvolve e assina o próprio trabalho. O escopo é definido antes do início."),
+            ("Qual é a diferença entre TCC e monografia?", "TCC é o trabalho de conclusão de curso exigido conforme as regras da instituição. A monografia é um formato de trabalho acadêmico concentrado em um tema delimitado. Um TCC pode assumir a forma de monografia, artigo ou outro formato previsto pelo curso.")
+        ],
+        "servicos/orientacao-de-tcc/index.html": [
+            ("O que faz um serviço de orientação de TCC?", "A orientação acadêmica ajuda a delimitar o tema, formular o problema de pesquisa, relacionar objetivos e método e organizar um cronograma. O estudante escolhe as fontes, realiza a pesquisa e redige o próprio trabalho.")
+        ],
+        "servicos/revisao-academica/index.html": [
+            ("O que é revisado em um texto acadêmico?", "A revisão acadêmica verifica ortografia, pontuação, concordância, clareza, coesão e consistência de termos. Também pode apontar trechos que precisam de explicação ou fonte. As decisões de conteúdo e de argumento permanecem com o autor.")
+        ],
+        "servicos/normalizacao-abnt/index.html": [
+            ("O que inclui a formatação ABNT de um TCC?", "A formatação acadêmica pode conferir margens, paginação, títulos, sumário, citações, referências e apresentação de tabelas e figuras. A versão das normas aplicáveis e as instruções específicas devem ser verificadas no manual atualizado da instituição.")
+        ],
+        "servicos/metodologia-e-analise/index.html": [
+            ("Como escolher a metodologia de um TCC?", "Comece pela pergunta e pelos objetivos da pesquisa. Identifique as fontes ou participantes, defina os procedimentos de coleta e análise e verifique a viabilidade e as exigências éticas. O método deve permitir responder à pergunta com os dados disponíveis.")
+        ],
+        "artigos/como-escolher-tema-de-tcc/index.html": [
+            ("Como escolher um tema de TCC?", "Escolha um assunto que você consiga explicar, delimite o contexto e o período, formule uma pergunta investigável e confirme o acesso às fontes. Compare a pergunta, os objetivos e o método com o prazo e as regras do curso."),
+            ("Qual é a diferença entre tema e problema de pesquisa?", "O tema identifica o assunto estudado. O problema de pesquisa formula a pergunta específica que o estudo busca responder. A delimitação do tema define o contexto, as fontes e os limites da investigação.")
+        ],
+        "artigos/estrutura-de-tcc/index.html": [
+            ("Qual é a estrutura de um TCC?", "Um TCC costuma reunir elementos pré-textuais, introdução, referencial teórico, metodologia, resultados e discussão, considerações finais e referências. Apêndices e anexos são incluídos quando pertinentes. A estrutura exata depende do curso, do tipo de pesquisa e do manual institucional."),
+            ("O que deve conter a introdução do TCC?", "A introdução situa o tema e o recorte, apresenta o problema de pesquisa, registra os objetivos e explica a justificativa. Pode apresentar a organização das demais seções, de acordo com as instruções do curso.")
+        ],
+        "artigos/projeto-de-pesquisa/index.html": [
+            ("O que deve conter um projeto de pesquisa?", "Um projeto de pesquisa apresenta o problema, os objetivos, a justificativa, o referencial teórico, a metodologia e o cronograma. Esses elementos precisam ser coerentes com a pergunta de pesquisa, o acesso às fontes e a viabilidade do estudo."),
+            ("Qual é a diferença entre objetivo geral e objetivos específicos?", "O objetivo geral descreve o que a pesquisa busca alcançar. Os objetivos específicos dividem esse propósito em tarefas delimitadas, relacionadas ao problema e aos procedimentos que serão utilizados.")
+        ],
+        "artigos/cronograma-de-tcc/index.html": [
+            ("Como montar um cronograma de TCC?", "Divida o trabalho em atividades verificáveis, organize as dependências entre elas, defina entregas intermediárias e reserve tempo para revisão. Atualize o cronograma quando houver mudanças nas fontes, na coleta ou nas orientações recebidas."),
+            ("Por que reservar tempo para revisar o TCC?", "A revisão exige tempo para conferir a redação, as fontes, a apresentação e as observações do orientador. Incluir essa etapa no cronograma evita concentrar todas as correções perto da entrega.")
+        ],
+        "artigos/como-organizar-referencias/index.html": [
+            ("Como organizar as referências de um TCC?", "Registre os dados bibliográficos durante a leitura, mantenha uma lista única de fontes e confira a correspondência entre citações e referências. Verifique as informações nas obras consultadas e aplique o padrão adotado pela instituição."),
+            ("Toda citação precisa aparecer nas referências?", "As obras citadas devem ser identificadas na lista de referências conforme o padrão da instituição. Confira a correspondência entre o texto e a lista e não complete dados bibliográficos por suposição.")
+        ],
+        "artigos/qualitativa-ou-quantitativa/index.html": [
+            ("Qual é a diferença entre pesquisa qualitativa e quantitativa?", "A pesquisa qualitativa busca compreender significados, experiências e contextos. A quantitativa trabalha com medidas, distribuições e relações entre variáveis. A escolha depende da pergunta, das fontes e dos procedimentos possíveis."),
+            ("É possível combinar pesquisa qualitativa e quantitativa?", "Sim. A combinação exige planejamento e integração entre os procedimentos e os resultados das duas abordagens. A escolha deve corresponder à pergunta de pesquisa e aos recursos disponíveis.")
+        ],
+        "servicos/index.html": [
+            ("Quais são os tipos de apoio acadêmico para TCC?", "Os serviços apresentados incluem orientação acadêmica, revisão de texto, normalização e formatação, e apoio em metodologia e análise. O estudante escolhe o suporte conforme a etapa do trabalho e mantém a autoria da pesquisa.")
+        ],
+        "como-funciona/index.html": [
+            ("Como funciona a orientação e revisão de TCC?", "O atendimento começa com o envio das informações do curso, da etapa e do prazo. A equipe avalia a demanda, apresenta o escopo e as condições antes do início e envia a devolutiva pelo canal combinado. O estudante confere e aplica as orientações.")
+        ],
+        "artigos/index.html": [
+            ("O que estudar para começar um TCC?", "Os guias do Caderno Acadêmico tratam de escolha do tema, projeto de pesquisa, cronograma, estrutura do TCC, organização das referências e abordagens qualitativa e quantitativa. Consulte também o manual do curso.")
+        ],
+        "sobre/index.html": [
+            ("O que é a assessoria técnica acadêmica?", "É um apoio de orientação, revisão textual, normalização ou metodologia, definido conforme as necessidades do estudante. A pesquisa, a redação e a responsabilidade pelo trabalho apresentado permanecem com o estudante.")
+        ],
+        "contato/index.html": [
+            ("Quais informações enviar para solicitar um orçamento acadêmico?", "Informe o curso, o tipo de trabalho, o prazo, a etapa atual, as orientações da instituição e o suporte desejado. Compartilhe somente os materiais necessários e remova dados pessoais de terceiros antes do contato.")
+        ],
+        "orcamento/index.html": [
+            ("Quanto custa a orientação, revisão ou formatação de TCC?", "A faixa orientativa para serviços cobrados por página é de R$ 10 a R$ 40. O valor final depende do tipo de apoio, da extensão, do prazo e das condições do arquivo. O escopo e o preço são combinados antes do início, com pagamento após a entrega do serviço contratado."),
+            ("Como calcular uma estimativa de orçamento para TCC?", "Selecione o tipo de apoio, informe a quantidade de páginas e o prazo no simulador. A faixa exibida é uma estimativa; a proposta final depende da avaliação do material e do escopo do serviço.")
+        ],
+        "universidades/index.html": [
+            ("Como encontrar as regras de TCC da minha universidade?", "Consulte o manual de trabalhos acadêmicos e as orientações oficiais do seu curso. Verifique o formato aceito, os elementos exigidos, os critérios de avaliação e as regras de citações e referências. As exigências podem variar entre cursos da mesma instituição.")
+        ],
+        "politica-de-privacidade/index.html": [
+            ("Como o site trata dados enviados pelo WhatsApp?", "As informações que você decide enviar pelo WhatsApp podem ser utilizadas para responder ao pedido, avaliar o escopo e acompanhar o atendimento. Consulte a política de privacidade para conhecer os detalhes e o canal de contato. Evite enviar dados de terceiros sem necessidade.")
+        ],
+        "politica-de-cookies/index.html": [
+            ("Como alterar as preferências de cookies?", "Abra o controle de preferências de cookies no rodapé e selecione as categorias desejadas. A medição de audiência pelo Google Analytics depende da autorização da categoria de análise. Você pode revogar essa escolha no mesmo painel.")
+        ],
+        "termos-de-uso/index.html": [
+            ("Quando é devido o pagamento pelo apoio acadêmico?", "O pagamento é devido após a entrega do serviço de orientação, revisão, normalização ou apoio metodológico contratado, sem adiantamento. O escopo, o valor e as condições devem ser definidos por escrito antes do início.")
+        ],
+        "acessibilidade/index.html": [
+            ("Como relatar uma dificuldade de acessibilidade neste site?", "Use o canal de contato, informe a página em que encontrou a dificuldade e descreva o recurso utilizado, como navegação por teclado ou leitor de tela. A equipe pode avaliar os ajustes necessários.")
+        ]
+    }
+
+    class VisibleText(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.skip = 0
+            self.parts = []
+        def handle_starttag(self, tag, attrs):
+            if tag in ('script', 'style'):
+                self.skip += 1
+        def handle_endtag(self, tag):
+            if tag in ('script', 'style'):
+                self.skip = max(0, self.skip - 1)
+        def handle_data(self, data):
+            if not self.skip:
+                self.parts.append(data)
+
+    def norm(s):
+        return ' '.join(s.split())
+
+    def visible(s):
+        parser = VisibleText()
+        parser.feed(s)
+        return norm(' '.join(parser.parts))
+
+    def types(n):
+        t = n.get('@type', [])
+        return {t} if isinstance(t, str) else set(t)
+
+    script_rx = re.compile(r'<script\b[^>]*type=["\x27]application/ld\+json["\x27][^>]*>(.*?)</script\s*>', re.I | re.S)
+
+    def extract_nodes(s):
+        out = []
+        for m in script_rx.finditer(s):
+            obj = json.loads(m.group(1))
+            for n in (obj if isinstance(obj, list) else obj.get('@graph', [obj])):
+                if isinstance(n, dict):
+                    n = deepcopy(n)
+                    n.pop('@context', None)
+                    out.append(n)
+        return out
+
+    def graph_tag(nodes):
+        return '<script type="application/ld+json">' + json.dumps(
+            {'@context': 'https://schema.org', '@graph': nodes},
+            ensure_ascii=False, separators=(',', ':')
+        ).replace('<', '\\u003c') + '</script>'
+
+    # Existing published entities are retained; canonical links connect all nodes.
+    orgid = BASE + '/#organization'
+    webid = BASE + '/#website'
+    page_types = {'WebPage','AboutPage','ContactPage','CollectionPage','FAQPage','ItemPage','ProfilePage'}
+    home_nodes = extract_nodes((root / 'index.html').read_text(encoding='utf-8'))
+    org = next(n for n in home_nodes if 'Organization' in types(n))
+    org['@id'] = orgid
+    org['url'] = BASE + '/'
+    website = next(n for n in home_nodes if 'WebSite' in types(n))
+    website.update({'@id': webid, 'url': BASE+'/', 'publisher': {'@id':orgid}, 'inLanguage':'pt-BR'})
+    paths = {p['path'] for p in PAGES}
+    if paths != set(qas):
+        raise ValueError('Semantic answer coverage mismatch: ' + repr(paths.symmetric_difference(qas)))
+
+    howto_paths = {
+        'artigos/como-escolher-tema-de-tcc/index.html',
+        'artigos/cronograma-de-tcc/index.html',
+        'artigos/como-organizar-referencias/index.html'
+    }
+    report = []
+    for page in PAGES:
+        path = page['path']
+        file = root / path
+        old = file.read_text(encoding='utf-8')
+        h = old
+        url = route_url(path)
+        pid = url + '#webpage'
+        kind = page['kind']
+        original_nodes = extract_nodes(h)
+        graph = [deepcopy(org), deepcopy(website)]
+        extra = []
+        wp = {'@type': 'WebPage', '@id': pid, 'url': url,
+              'name': page['h1'], 'description': page['description'],
+              'inLanguage':'pt-BR','isPartOf':{'@id':webid}, 'publisher':{'@id':orgid}}
+        parts = []
+        mains = []
+        old_faq = []
+        for n in original_nodes:
+            ts = types(n)
+            if ts & {'Organization','WebSite','OfferCatalog','SiteNavigationElement'}:
+                continue
+            if 'FAQPage' in ts:
+                old_faq.extend(n.get('mainEntity', []))
+                continue
+            if ts & page_types:
+                wp.update({k:v for k,v in n.items() if k not in ('@id','name','url','isPartOf','publisher','mainEntity')})
+                wp['@id'] = pid
+                if n.get('mainEntity'):
+                    mains.append(n['mainEntity'])
+                continue
+            if ts & {'Article','BlogPosting'}:
+                n.update({'@type':'BlogPosting','@id':url+'#article','url':url,
+                          'mainEntityOfPage':{'@id':pid},'publisher':{'@id':orgid},
+                          'author':{'@id':orgid},'inLanguage':'pt-BR',
+                          'abstract':page['intro']})
+                # Author is the organization already identified in the visible byline.
+                n['author'] = {'@type':'Organization','@id':orgid,'name':ORG_NAME,'url':BASE+'/sobre/'}
+                mains.append({'@id':n['@id']})
+            elif 'Service' in ts:
+                n.update({'@id':url+'#service','url':url,'provider':{'@id':orgid},
+                          'mainEntityOfPage':{'@id':pid}})
+                mains.append({'@id':n['@id']})
+            elif 'BreadcrumbList' in ts:
+                n['@id'] = url+'#breadcrumb'
+                wp['breadcrumb'] = {'@id':n['@id']}
+            extra.append(n)
+        if kind in ('services','articles','universities'):
+            wp['@type'] = 'CollectionPage'
+        if kind in ('home','services'):
+            cid = url+'#catalogo'
+            extra.append({'@type':'OfferCatalog','@id':cid,'name':'Serviços de apoio acadêmico',
+                          'itemListElement':[{'@type':'Offer','itemOffered':{
+                              '@type':'Service','@id':BASE+s['path']+'#service',
+                              'name':s['name'],'url':BASE+s['path'],'provider':{'@id':orgid}}}
+                              for s in SERVICES]})
+            mains.append({'@id':cid})
+        if kind == 'articles':
+            iid = url+'#lista-artigos'
+            extra.append({'@type':'ItemList','@id':iid,'name':'Guias do Caderno Acadêmico',
+                          'itemListElement':[{'@type':'ListItem','position':i,'name':a['title'],
+                              'url':BASE+'/artigos/'+a['slug']+'/'} for i,a in enumerate(ARTICLES,1)]})
+            mains.append({'@id':iid})
+
+        # Put complete direct answers near the start of the main content, not in hidden markup.
+        qa = qas[path]
+        section = '<section class="section content-section" id="respostas-diretas" aria-labelledby="respostas-diretas-titulo"><div class="container"><h2 id="respostas-diretas-titulo">Perguntas e respostas</h2>'
+        questions = []
+        for i,(q,a) in enumerate(qa,1):
+            anchor = 'resposta-'+str(i)
+            section += '<div><h3 id="'+anchor+'">'+esc(q)+'</h3><p>'+esc(a)+'</p></div>'
+            questions.append({'@type':'Question','@id':url+'#'+anchor,'name':q,
+                              'acceptedAnswer':{'@type':'Answer','text':a}})
+        section += '</div></section>'
+        # Insertion follows existing hero and breadcrumbs, preserving layout and all original content.
+        if kind == 'home':
+            marker = '</div></section>\n<section class="proof-strip"'
+            if marker not in h:
+                raise ValueError('Homepage insertion anchor missing')
+            h = h.replace(marker, '</div></section>'+section+'\n<section class="proof-strip"', 1)
+        else:
+            marker = '<section class="section content-section'
+            if marker in h:
+                h = h.replace(marker, section+marker, 1)
+            else:
+                h = h.replace('</main>', section+'</main>', 1)
+        for n in old_faq:
+            q = n.get('name','')
+            a = n.get('acceptedAnswer',{}).get('text','')
+            if q and a:
+                questions.append({'@type':'Question','@id':url+'#faq-'+str(len(questions)+1),
+                                  'name':q,'acceptedAnswer':{'@type':'Answer','text':a}})
+        # FAQPage is used only where the original page contains a dedicated FAQ.
+        # For other pages, the supplemental questions are CreativeWork parts.
+        if old_faq:
+            faqid=url+'#faq'
+            extra.append({'@type':'FAQPage','@id':faqid,'url':url+'#respostas-diretas',
+                          'name':'Perguntas frequentes','inLanguage':'pt-BR',
+                          'isPartOf':{'@id':pid}, 'mainEntity':questions})
+            parts.append({'@id':faqid})
+        else:
+            for q in questions:
+                extra.append(q)
+                parts.append({'@id':q['@id']})
+        # Procedural guides have genuine visible ordered instructions in the existing article.
+        if path in howto_paths:
+            blocks = page.get('blocks',[])
+            steps = []
+            for i,b in enumerate(blocks[:-1]):
+                if b[0]=='h2' and blocks[i+1][0]=='p' and b[1]!='Lista de conferência':
+                    steps.append({'@type':'HowToStep','position':len(steps)+1,
+                                  'name':b[1],'text':visible(inline(blocks[i+1][1]))})
+            if len(steps)>=2:
+                hid=url+'#howto'
+                extra.append({'@type':'HowTo','@id':hid,'name':qa[0][0],
+                              'description':qa[0][1],'inLanguage':'pt-BR',
+                              'step':steps})
+                parts.append({'@id':hid})
+
+        if mains:
+            wp['mainEntity'] = mains[0] if len(mains)==1 else mains
+        if parts:
+            wp['hasPart'] = parts
+        graph.append(wp)
+        graph.extend(extra)
+        # Preserve original robot directives and explicitly permit snippet extraction.
+        h = h.replace('index,follow,max-image-preview:large"', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"', 1)
+        # Boilerplate is not useful as a search excerpt; it remains fully visible and functional.
+        h = h.replace('<footer class="site-footer"', '<footer class="site-footer" data-nosnippet',1)
+        # data-nosnippet is supported on div/span/section; footer itself is not relied on.
+        h = h.replace('<footer class="site-footer" data-nosnippet', '<footer class="site-footer"',1)
+        h = h.replace('<div class="container footer-main">','<div class="container footer-main" data-nosnippet>',1)
+        h = h.replace('<section class="cookie-consent"', '<section class="cookie-consent" data-nosnippet',1)
+        h = h.replace('<div class="cookie-dialog-head">','<div class="cookie-dialog-head" data-nosnippet>',1)
+        # Remove redundant JSON-LD scripts only, not visible HTML.
+        h = script_rx.sub('',h)
+        h = h.replace('</head>',graph_tag(graph)+'</head>',1)
+
+        # Regression checks: removing only inserted answers and markup must retain original visible text.
+        without_answers = h.replace(section,'',1)
+        assert visible(without_answers)==visible(old), 'Original visible text changed: '+path
+        assert h.count('id="respostas-diretas"')==1, path
+        assert len(re.findall(r'<h1\b',h,re.I))==1, path
+        assert len(re.findall(r'<main\b',h,re.I))==1, path
+        assert 'rel="canonical" href="'+esc(url)+'"' in h, path
+        assert 'max-snippet:-1' in h, path
+        actual = extract_nodes(h)
+        ids = [n['@id'] for n in actual if '@id' in n]
+        assert len(ids)==len(set(ids)), 'Duplicate entity ID: '+path
+        t = set().union(*(types(n) for n in actual))
+        assert 'Organization' in t and 'WebSite' in t and bool(t & page_types), path
+        if kind!='home':
+            assert 'BreadcrumbList' in t, path
+        if kind=='article':
+            assert 'BlogPosting' in t, path
+        if kind=='service':
+            assert 'Service' in t, path
+        text = visible(h)
+        for q in questions:
+            assert norm(q['name']) in text and norm(q['acceptedAnswer']['text']) in text, 'Invisible FAQ: '+path
+        file.write_text(h,encoding='utf-8')
+        report.append({'url':url,'schemas':sorted(t),'new_answers':len(qa),
+                       'questions':len(questions),'visible_text_preserved':True,
+                       'canonical':True,'h1':1,'main':1,'jsonld':True})
+    sitemap = ET.parse(root/'sitemap.xml')
+    urls = {n.text for n in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
+    assert urls=={r['url'] for r in report}, 'Sitemap coverage mismatch'
+    assert len(report)==len(paths)
+    summary = {'pages':len(report),'new_answers':sum(r['new_answers'] for r in report),
+               'questions':sum(r['questions'] for r in report),
+               'howto_pages':sum('HowTo' in r['schemas'] for r in report),
+               'articles':sum('BlogPosting' in r['schemas'] for r in report),
+               'services':sum('Service' in r['schemas'] for r in report),
+               'content_preserved':True,'sitemap_coverage':True}
+    print('SEMANTIC_PAA_V2 '+json.dumps(summary,ensure_ascii=False))
+    for r in report:
+        print('SEMANTIC_PAGE '+json.dumps(r,ensure_ascii=False))
+
+if __name__ == '__main__':
+    semantic_paa_v2(DIST)
