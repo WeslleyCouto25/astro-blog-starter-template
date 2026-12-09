@@ -291,7 +291,7 @@ def semantic_seo_release(root, origin, brand, org_fragment, faq_source=None, rat
         counts['pages']+=1
     print('SEMANTIC_SEO '+j.dumps(counts,ensure_ascii=False))
 
-semantic_seo_release(OUT, BASE, NAME, '#organization', ratings=True)
+semantic_seo_release(OUT, BASE, NAME, '#organization', ratings=False)
 
 
 # ANALYTICS_RELEASE: GA4 com consentimento básico, sem integração de Ads.
@@ -333,5 +333,258 @@ def analytics_release(root):
         h=_re.sub(r'</body\s*>',lambda m:tag+m.group(),h,count=1,flags=_re.I)
         p.write_text(h,encoding='utf-8');count+=1
     print('ANALYTICS_RELEASE '+_json.dumps({'pages':count,'measurement_id':cfg['id'],'existing_tag_conflicts':conflicts,'consent':'basic','ads':False},ensure_ascii=False))
+
+
+# Editorial release: institution-specific guides and visible, connected semantic data.
+def institutional_seo(root):
+    from bs4 import BeautifulSoup as Soup
+    from html import escape
+    from urllib.parse import urljoin, urlsplit
+    import json, re, struct, unicodedata, xml.etree.ElementTree as ET
+    root=Path(root)
+    origin=BASE
+    orgid=origin+'/#organization'
+    webid=origin+'/#website'
+    ns='http://www.sitemaps.org/schemas/sitemap/0.9'
+    ET.register_namespace('',ns)
+    sitemap=root/'sitemap.xml'
+    tree=ET.parse(sitemap)
+    sm=tree.getroot()
+    urls={x.text for x in sm.findall(f'{{{ns}}}url/{{{ns}}}loc')}
+    searchfile=root/'assets/search.json'
+    search=json.loads(searchfile.read_text())
+    template=(root/'projetos-de-extensao/index.html').read_text(encoding='utf-8')
+    def soup(path):
+        return Soup(path.read_text(encoding='utf-8'),'html.parser')
+    def write(path,s):
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text(str(s),encoding='utf-8')
+    def add(s,html,target=None):
+        (target if target is not None else s.main).append(Soup(html,'html.parser'))
+    def graph(s):
+        return json.loads(s.select_one('script[type="application/ld+json"]').string)['@graph']
+    def setgraph(s,g):
+        s.select_one('script[type="application/ld+json"]').string=json.dumps({'@context':'https://schema.org','@graph':g},ensure_ascii=False).replace('</','<\\/')
+    def meta(s,key,value,attr='name'):
+        t=s.head.find('meta',attrs={attr:key})
+        if not t:
+            t=s.new_tag('meta',attrs={attr:key});s.head.append(t)
+        t['content']=value
+    def node(s,types):
+        return next((x for x in graph(s) if x.get('@type') in types),None)
+    def register(slug,title,desc,html,kind='Article',extra=None):
+        url=origin+'/'+slug+'/'
+        s=Soup(template,'html.parser')
+        old=graph(s)
+        org=next(x for x in old if x.get('@type')=='Organization')
+        website=next(x for x in old if x.get('@type')=='WebSite')
+        s.main.clear()
+        add(s,'<article class="article narrow"><div class="crumb"><a href="/">Início</a> / '+('<a href="/professores/">Equipe</a>' if kind=='ProfilePage' else '<a href="/projetos-de-extensao/">Extensão universitária</a>')+'</div><h1>'+escape(title)+'</h1><p class="standfirst">'+escape(desc)+'</p>'+html+'</article>')
+        s.title.string=title+' | Relatório Estágio Pronto'
+        s.select_one('link[rel=canonical]')['href']=url
+        meta(s,'robots','index,follow,max-image-preview:large')
+        meta(s,'description',desc)
+        share=origin+'/assets/projetos-de-extensao.svg' if kind!='ProfilePage' else origin+'/assets/professores.svg'
+        for k,v in {'og:title':title,'og:description':desc,'og:url':url,'og:type':'article' if kind=='Article' else 'website','og:image':share,'og:image:alt':title}.items():meta(s,k,v,'property')
+        for k,v in {'twitter:title':title,'twitter:description':desc,'twitter:image':share,'twitter:image:alt':title}.items():meta(s,k,v)
+        for t in s.select('script[type="application/ld+json"]')[1:]:t.decompose()
+        page={'@type':kind if kind in ('ProfilePage','CollectionPage') else 'WebPage','@id':url+'#page','name':title,'description':desc,'url':url,'isPartOf':{'@id':webid},'inLanguage':'pt-BR','breadcrumb':{'@id':url+'#breadcrumb'},'publisher':{'@id':orgid}}
+        parent='/professores/' if kind=='ProfilePage' else '/projetos-de-extensao/'
+        g=[org,website,page,{'@type':'BreadcrumbList','@id':url+'#breadcrumb','itemListElement':[{'@type':'ListItem','position':1,'name':'Início','item':origin+'/'},{'@type':'ListItem','position':2,'name':'Equipe' if kind=='ProfilePage' else 'Extensão universitária','item':origin+parent},{'@type':'ListItem','position':3,'name':title,'item':url}]}]
+        if kind=='Article':
+            add(s,'<p class="byline">Autoria editorial: <a href="/sobre/">Relatório Estágio Pronto</a> · Revisão editorial em 9 de dezembro de 2026.</p>',s.select_one('article'))
+            g.append({'@type':'Article','@id':url+'#article','headline':title,'description':desc,'author':{'@id':orgid},'publisher':{'@id':orgid},'mainEntityOfPage':{'@id':page['@id']},'datePublished':'2026-12-09','dateModified':'2026-12-09','inLanguage':'pt-BR'})
+            page['mainEntity']={'@id':url+'#article'}
+        if extra:
+            g.extend(extra)
+            if kind in ('ProfilePage','CollectionPage'):page['mainEntity']={'@id':extra[0]['@id']}
+        setgraph(s,g)
+        write(root/slug/'index.html',s)
+        if url not in urls:
+            ET.SubElement(ET.SubElement(sm,f'{{{ns}}}url'),f'{{{ns}}}loc').text=url;urls.add(url)
+        search.append({'title':title,'description':desc,'category':'Equipe' if kind=='ProfilePage' else 'Extensão','url':'/'+slug+'/'})
+    sources=[
+    ('uniasselvi','UNIASSELVI','https://portal.uniasselvi.com.br/portal-da-extensao',
+    'Como funciona a extensão na UNIASSELVI? O portal institucional descreve a integração das atividades ao currículo; a ouvidoria orienta estudantes ingressantes a partir de 2023 a consultar as opções habilitadas no Ambiente Virtual de Aprendizagem (AVA). A escolha deve respeitar o curso e as condições da atividade, não apenas a carga horária desejada.',
+    'No AVA, procure o menu Extensão e a opção de inclusão de nova atividade. Compare o título, público, submodalidade, período e orientações do projeto com seu calendário. A lista pública de projetos não significa que todos estejam disponíveis para sua matrícula.',
+    'Se o projeto escolhido for uma oficina educativa, converse com a organização comunitária sobre a necessidade real. Prepare materiais acessíveis e registre a data, local, objetivos e o que efetivamente ocorreu. Confira o cronograma, o formulário específico e o modo de envio indicado no AVA.',
+    'A quantidade de fotos, assinatura, questionário, ficha ou declaração depende do roteiro escolhido. O material do programa de bolsas publicado pela instituição não deve ser aplicado indistintamente a toda atividade curricular. Não reproduza evidências de outro projeto.',
+    [('Ouvidoria: orientações para projeto de extensão','https://portal.uniasselvi.com.br/institucional/ouvidoria'),('Catálogo institucional de projetos','https://conteudos.uniasselvi.com.br/extensao/lista-projetos/index.html'),('Portal institucional de estágio','https://portal.uniasselvi.com.br/graduacao/alunos/estagio')]),
+    ('anhanguera','Anhanguera','https://www.anhanguera.com/graduacao/curso/pedagogia/',
+    'Na Anhanguera, a matriz pública de Pedagogia apresenta componentes denominados Projeto de Extensão I e II, além de estágios supervisionados. Essa matriz é uma referência: o próprio portal avisa que a estrutura pode variar conforme a oferta.',
+    'Identifique o componente exato de sua matrícula, a versão da matriz e o manual fornecido no ambiente acadêmico. Verifique se a atividade pede planejamento, execução, relatório final ou etapas separadas. Não trate Projeto de Extensão I e II como atividades necessariamente idênticas.',
+    'Em Pedagogia, uma ação de leitura com uma biblioteca comunitária pode partir de um diagnóstico de acesso a livros e desenvolver uma oficina de mediação. Em Engenharia Civil, uma ação educativa sobre manutenção preventiva pode ser adequada se houver autorização e limites técnicos. São exemplos de planejamento, não projetos oficiais.',
+    'Registre os indicadores efetivamente medidos, como participantes e materiais utilizados. Se o ambiente disponibilizar um modelo próprio, mantenha os campos e critérios da disciplina; não use um modelo genérico para substituir a rubrica.',
+    [('Matriz de Engenharia Civil','https://www.anhanguera.com/graduacao/curso/engenharia-civil/'),('Matriz de Serviço Social','https://www.anhanguera.com/graduacao/curso/servico-social/')]),
+    ('unopar','Unopar','https://www.unopar.com.br/curso/analise-e-desenvolvimento-de-sistemas-tecnologo/',
+    'A matriz pública de Análise e Desenvolvimento de Sistemas da Unopar apresenta Projeto de Extensão I e II. A presença desses componentes não permite inferir que os mesmos formulários, prazos ou temas sejam válidos para todos os cursos.',
+    'Confira a disciplina no ambiente acadêmico e leia o material disponibilizado ao seu semestre. Identifique os objetivos de aprendizagem, critérios de avaliação e público externo. Em caso de dúvida sobre aprovação do local, consulte o responsável acadêmico antes da ação.',
+    'Um estudante de ADS pode propor uma oficina de segurança de contas digitais para uma associação, desde que o público demonstre interesse e a atividade seja aceita. Use demonstrações sem coletar senhas, dados bancários ou documentos pessoais. Um questionário anônimo de compreensão pode ajudar a avaliar o encontro.',
+    'O relatório deve separar o planejado do realizado. Descreva o que foi adaptado durante a execução e as limitações da avaliação. Não afirme impacto duradouro com base apenas na presença em uma oficina.',
+    [('Matriz de Gestão da Qualidade','https://www.unopar.com.br/curso/gestao-da-qualidade-tecnologo/'),('Portal institucional','https://www.unopar.com.br/institucional/nossa-historia/')]),
+    ('uninter','Uninter','https://www.uninter.com/extensao/',
+    'A Uninter apresenta a extensão como parte de sua atuação acadêmica em conjunto com ensino e pesquisa. Suas publicações sobre atividades extensionistas enfatizam a aproximação entre estudantes e demandas locais. O procedimento depende da escola, curso e atividade.',
+    'Consulte o ambiente acadêmico e as orientações da coordenação. Identifique o programa aplicável e verifique se a atividade deve ser registrada ou aprovada antes da execução. Cursos de extensão e atividades curriculares não são automaticamente equivalentes.',
+    'Em gestão, uma proposta de oficina de organização financeira para microempreendedores pode trabalhar separação de receitas e despesas. A ação deve ser planejada em diálogo com o público; evite aconselhamento financeiro individual ou promessas de ganhos.',
+    'Avalie a compreensão por exercícios simples ou devolutiva voluntária. Distinga o número de pessoas atendidas da aprendizagem observada. Documente a atividade e consulte os critérios de homologação do seu curso.',
+    [('Notícia institucional sobre atividades extensionistas','https://www.uninter.com/noticias/atividades-extensionistas-a-atuacao-da-universidade-para-a-sociedade')]),
+    ('unicesumar','UniCesumar','https://www.unicesumar.edu.br/editais-extensao/',
+    'A UniCesumar disponibiliza editais e documentos relativos à extensão. A existência de cursos de extensão, eventos ou projetos não significa que todos possam ser aproveitados para integralizar a carga curricular de uma graduação.',
+    'Consulte as regras do seu curso, modalidade e semestre. Diferencie atividades complementares, extensão curricularizada e cursos de formação continuada. Se a documentação exigir termo, inscrição ou autorização, obtenha esses itens antes de realizar a atividade.',
+    'Um projeto de educação ambiental pode começar com uma conversa com moradores sobre descarte de resíduos, seguida de material informativo e oficina em local autorizado. Registre quais dúvidas foram levantadas e quais informações foram trabalhadas.',
+    'Confira se a ficha de acompanhamento e o relato final são exigidos no seu ambiente acadêmico. Preserve a privacidade dos participantes; use dados agregados e fotografias autorizadas quando o roteiro exigir.',
+    [('Documentos e normas','https://www.unicesumar.edu.br/downloads/'),('Central acadêmica EAD','https://www.unicesumar.edu.br/atendimento/ead-duvidas-frequentes/')]),
+    ('estacio','Estácio','https://estacio.br/extensao/extensao-unesa',
+    'O Programa Institucional de Extensão da Universidade Estácio de Sá (UNESA) descreve atividades de integração entre instituição e sociedade, com participação de docentes e estudantes. A página se refere à UNESA; outras unidades e ofertas do grupo podem ter procedimentos próprios.',
+    'Confirme qual instituição está identificada na sua matrícula e qual disciplina ou programa organiza a extensão. Verifique a orientação do professor, o cronograma, o local e os requisitos da entrega. A participação em um evento não equivale automaticamente ao cumprimento de um projeto curricular.',
+    'Uma ação de cidadania digital pode apresentar serviços públicos on-line e cuidados com mensagens fraudulentas. O estudante pode preparar uma explicação acessível, conduzir uma demonstração e pedir retorno anônimo dos participantes, sem acessar suas contas.',
+    'Descreva o problema comunitário, o papel desempenhado e os resultados observáveis. Se houver um roteiro de relato de experiência ou relatório de ação, siga esse documento. Não transforme uma hipótese de benefício em resultado comprovado.',
+    []),
+    ('unip','UNIP','https://www1.unip.br/cursos/extensao_comunitaria.aspx',
+    'O plano de extensão da Universidade Paulista (UNIP) menciona a Resolução CNE/CES nº 7/2018 e a relação com o projeto pedagógico institucional. O regimento prevê avaliação das atividades segundo critérios próprios; consulte a versão aplicável à sua turma.',
+    'Separe a carga de extensão curricular da carga de estágio e de atividades complementares. Verifique o programa reconhecido, a documentação e o modo de registro no ambiente institucional. Em caso de divergência entre manuais, confirme a versão com a coordenação.',
+    'Em Administração, uma ação com uma associação local pode trabalhar rotinas de controle de estoque e organização de registros. Combine uma intervenção viável e produza materiais úteis ao parceiro, sem expor dados comerciais confidenciais.',
+    'A devolutiva deve mostrar as atividades efetivas, as aprendizagens e os limites do trabalho. Não presuma que um certificado externo, sozinho, satisfaça a avaliação ou a integralização de horas.',
+    [('Regimento Geral da UNIP','https://www.unip.br/universidade/regimento.aspx')]),
+    ('cruzeiro-do-sul','Cruzeiro do Sul','https://www.cruzeirodosul.edu.br/extensao/extensao/',
+    'A Universidade Cruzeiro do Sul possui uma área institucional de extensão e uma central de dúvidas que trata de projetos e atividades acadêmicas. Identifique a instituição específica de sua matrícula, inclusive quando a oferta integra o mesmo grupo educacional.',
+    'Consulte a matriz e a orientação do componente de extensão. Antes da ação, confirme se o projeto exige proposta prévia, parceria comunitária, participação em atividade cadastrada ou relatório próprio. Verifique os prazos diretamente na plataforma.',
+    'Uma oficina de inclusão digital em uma biblioteca pode ensinar navegação segura, acessibilidade e uso de ferramentas públicas. Combine o conteúdo com o responsável pelo local e escolha uma atividade compatível com a formação e os recursos disponíveis.',
+    'Use o relatório para registrar a necessidade inicial, as etapas realizadas, a devolutiva dos participantes e as mudanças de planejamento. Se a plataforma exigir um comprovante específico, utilize apenas documentação autêntica e autorizada.',
+    [('Central institucional de dúvidas','https://www.cruzeirodosul.edu.br/duvidas-cruzeiro-do-sul/')])]
+    hub='projetos-de-extensao-por-universidade'
+    guide_links=[]
+    for slug,name,source,intro,flow,example,evidence,more in sources:
+        path='projeto-de-extensao-'+slug
+        title='Projeto de extensão '+name+': orientações e relatório'
+        desc='Entenda o projeto de extensão na '+name+', consulte fontes oficiais e organize planejamento, execução real e relatório conforme seu curso.'
+        refs=[('Portal oficial da '+name,source)]+more
+        refhtml=''.join('<li><a href="'+escape(u,quote=True)+'">'+escape(t)+'</a></li>' for t,u in refs)
+        steps=[('Consultar a atividade da matrícula',flow),('Planejar a intervenção comunitária',example),('Documentar e revisar a entrega',evidence)]
+        body='<h2>Como funciona o projeto de extensão na '+escape(name)+'?</h2><p>'+escape(intro)+'</p><h2>Passo a passo para organizar a atividade</h2><ol>'+''.join('<li><h3>'+escape(t)+'</h3><p>'+escape(d)+'</p></li>' for t,d in steps)+'</ol><h2>O que conferir antes de enviar o relatório?</h2><ul><li>Identificação da atividade e versão do roteiro da sua matrícula.</li><li>Objetivos, público, datas e descrição fiel das atividades.</li><li>Resultados efetivamente observados e limitações.</li><li>Anexos, autorizações e registros exigidos pelo roteiro, sem dados pessoais desnecessários.</li></ul><h2>Qual é a carga horária?</h2><p>A regra geral da Resolução CNE/CES nº 7/2018 prevê pelo menos 10% da carga horária curricular da graduação em extensão. A distribuição por atividade depende da matriz de cada curso. Consulte o <a href="https://www.gov.br/inep/pt-br/acesso-a-informacao/perguntas-frequentes/censo-da-educacao-superior/modulo-curso/39-nossa-ies-procedeu-com">esclarecimento oficial do Inep</a>.</p><h2>Fontes oficiais e limites deste guia</h2><ul>'+refhtml+'</ul><p>Guia independente, sem vínculo institucional. A plataforma e o manual da sua matrícula prevalecem para formulários, prazos e avaliação.</p><p><a href="/'+hub+'/">Compare as instituições</a> · <a href="/projetos-de-extensao/">Guia geral de extensão</a> · <a href="/contato/">Solicitar orientação para o próprio projeto</a></p>'
+        u=origin+'/'+path+'/'
+        how={'@type':'HowTo','@id':u+'#howto','name':'Passo a passo para organizar a atividade','step':[{'@type':'HowToStep','position':i+1,'name':t,'text':d} for i,(t,d) in enumerate(steps)]}
+        register(path,title,desc,body,extra=[how])
+        guide_links.append((name,path,intro))
+    listing='<ul>'+''.join('<li><a href="/'+p+'/">'+escape(n)+'</a><p>'+escape(d)+'</p></li>' for n,p,d in guide_links)+'</ul>'
+    hubtitle='Projetos de extensão por universidade: guia das instituições'
+    hubdesc='Compare orientações de oito instituições privadas, consulte fontes oficiais e descubra quais documentos verificar antes da extensão curricular.'
+    u=origin+'/'+hub+'/'
+    items={'@type':'ItemList','@id':u+'#instituicoes','name':'Guias de extensão por instituição','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'url':origin+'/'+p+'/'} for i,(n,p,d) in enumerate(guide_links)]}
+    register(hub,hubtitle,hubdesc,'<h2>Qual é a diferença entre as instituições?</h2><p>A extensão curricular tem uma base normativa nacional, mas o ambiente acadêmico, a distribuição das horas e a documentação variam. Compare as fontes e identifique o manual correspondente à sua matrícula.</p>'+listing+'<h2>Como escolher um tema?</h2><p>Parta de uma demanda concreta da comunidade e da área de formação. Um projeto não deve se limitar à produção de texto: planeje a interação, execute a ação autorizada, avalie os resultados e registre o que aconteceu. O roteiro institucional define a entrega.</p><p><a href="/projetos-de-extensao/">Guia de planejamento</a> · <a href="/como-fazer-relatorio-de-estagio/">Diferenças em relação ao estágio</a></p>',kind='CollectionPage',extra=[items])
+    # Existing staff identities, with no assumption of individual authorship.
+    teamfile=root/'professores/index.html'
+    team=soup(teamfile)
+    people=[]
+    for card in team.select('.profile'):
+        h=card.select_one('h2')
+        if not h:continue
+        name=h.get_text(' ',strip=True)
+        role=card.select_one('.profile-role')
+        if not role:continue
+        job=role.get_text(' ',strip=True)
+        slug='professores/'+re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKD',name).encode('ascii','ignore').decode().lower()).strip('-')
+        url=origin+'/'+slug+'/'
+        desc='Perfil de '+name+', área de atuação e orientação acadêmica apresentada pela equipe do Relatório Estágio Pronto.'
+        paras=''.join('<p>'+escape(p.get_text(' ',strip=True))+'</p>' for p in card.select('p') if p is not role and '15 anos' not in p.get_text())
+        person={'@type':'Person','@id':url+'#person','name':name,'jobTitle':job,'url':url}
+        register(slug,name+' — equipe de orientação',desc,'<h2>Área profissional</h2><p>'+escape(job)+'</p>'+paras+'<h2>Escopo do atendimento</h2><p>O perfil descreve a área de apoio informada pela equipe. Não substitui a orientação institucional nem implica autoria dos artigos do portal. O escopo do acompanhamento é definido em proposta.</p><p><a href="/professores/">Conheça a equipe</a> · <a href="/contato/">Consultar atendimento</a></p>',kind='ProfilePage',extra=[person])
+        add(team,'<p><a href="/'+slug+'/">Ver perfil de '+escape(name)+'</a></p>',card)
+        people.append(person)
+    g=graph(team)
+    if people:
+        g.extend(people)
+        teamurl=origin+'/professores/'
+        g.append({'@type':'ItemList','@id':teamurl+'#equipe','name':'Equipe de orientação','itemListElement':[{'@type':'ListItem','position':i+1,'item':{'@id':p['@id']}} for i,p in enumerate(people)]})
+        setgraph(team,g);write(teamfile,team)
+    # Add nonduplicated navigation and useful content on existing priority pages.
+    priority={
+    '':'Encontre o guia da sua instituição antes de planejar o estágio ou a extensão. Os critérios de entrega, documentação e carga horária dependem do curso.',
+    'projetos-de-extensao':'As instituições adotam diferentes procedimentos para cadastrar e avaliar atividades extensionistas. Use o guia comparativo para identificar o portal e a documentação do seu curso.',
+    'pedagogia':'Antes da observação ou regência, confira a matriz e o manual de estágio da sua instituição. A extensão curricular e o estágio supervisionado têm objetivos e registros distintos.',
+    'como-fazer-relatorio-de-estagio':'O manual da sua graduação define a estrutura final do relatório. Compare as orientações institucionais e mantenha os registros de campo separados dos documentos de extensão.',
+    'revisao-relatorio-de-estagio':'A revisão deve comparar o seu texto com o roteiro da disciplina e a devolutiva recebida. Não basta aplicar um modelo de outra faculdade.',
+    'assessoria':'A orientação começa pela leitura do manual acadêmico da sua matrícula, com atenção a diferenças de estrutura, prazos e documentos.',
+    'comprar-relatorio-de-estagio':'Antes de contratar orientação, identifique a instituição, o curso, a etapa e o roteiro de avaliação. O estudante permanece responsável pela execução e autoria.',
+    'quanto-custa-assessoria':'A avaliação do orçamento considera a etapa do trabalho, o tipo de orientação e o roteiro institucional. Projetos de extensão têm orçamento individual.',
+    'mapa-do-site':'Consulte o índice de guias de extensão por instituição.'}
+    for slug,answer in priority.items():
+        f=root/slug/'index.html'
+        if not f.exists():continue
+        s=soup(f)
+        html='<section class="commercial-section"><h2>Orientações por universidade e faculdade</h2><p>'+escape(answer)+'</p><p><a href="/'+hub+'/">Guias de extensão por instituição: UNIASSELVI, Anhanguera, Unopar, Uninter, UniCesumar, Estácio, UNIP e Cruzeiro do Sul</a></p>'
+        if slug in ('projetos-de-extensao','mapa-do-site'):html+=listing
+        html+='</section>'
+        add(s,html)
+        if slug=='projetos-de-extensao':
+            terms=[('Extensão curricularizada','Atividade de interação com a comunidade integrada à formação e à carga horária da graduação.'),('Diagnóstico comunitário','Levantamento inicial de necessidades realizado em diálogo com o público ou parceiro.'),('Indicador de processo','Medida do que foi executado, como número de encontros ou participantes.'),('Indicador de resultado','Medida de mudança observada em relação a um objetivo, com método e limitações explicitados.'),('Relato de experiência','Registro reflexivo da ação efetivamente desenvolvida, com contexto, procedimentos, resultados e aprendizagem.')]
+            add(s,'<section class="commercial-section"><h2>Glossário de extensão universitária</h2><dl>'+''.join('<dt><strong>'+escape(t)+'</strong></dt><dd>'+escape(d)+'</dd>' for t,d in terms)+'</dl><h2>Como elaborar um projeto de extensão?</h2><p>Identifique uma demanda comunitária, consulte as regras do curso, defina objetivos e indicadores, planeje a ação, execute com autorização e registre os resultados reais.</p></section>')
+            g=graph(s);g.append({'@type':'DefinedTermSet','@id':origin+'/projetos-de-extensao/#glossario','name':'Glossário de extensão universitária','hasDefinedTerm':[{'@type':'DefinedTerm','name':t,'description':d} for t,d in terms]});setgraph(s,g)
+        if slug=='como-fazer-relatorio-de-estagio':
+            steps=[('Consultar o manual','Identifique a estrutura, o prazo e os critérios de avaliação do seu curso.'),('Organizar os registros','Separe as datas, atividades reais e anotações autorizadas do campo.'),('Redigir a análise','Relacione os objetivos, as atividades desenvolvidas e o referencial teórico pertinente.'),('Revisar e entregar','Confira as referências, os anexos exigidos e a devolutiva do professor.')]
+            add(s,'<section class="commercial-section"><h2>Passo a passo para fazer o relatório de estágio</h2><ol>'+''.join('<li><strong>'+escape(t)+'</strong>: '+escape(d)+'</li>' for t,d in steps)+'</ol></section>')
+            g=graph(s);g.append({'@type':'HowTo','@id':origin+'/como-fazer-relatorio-de-estagio/#howto','name':'Passo a passo para fazer o relatório de estágio','step':[{'@type':'HowToStep','position':i+1,'name':t,'text':d} for i,(t,d) in enumerate(steps)]});setgraph(s,g)
+        write(f,s)
+    # Stable icon endpoint and conventional ICO alias using the existing PNG, no invented image.
+    icon=(root/'assets/favicon.png').read_bytes()
+    w,h=struct.unpack('>II',icon[16:24])
+    assert icon[:8]==b'\x89PNG\r\n\x1a\n' and w==h and w>=48 and w<=256
+    (root/'favicon.ico').write_bytes(struct.pack('<HHHBBBBHHII',0,1,1,w%256,h%256,0,0,1,32,len(icon),22)+icon)
+    services={'':'Assessoria acadêmica de estágio','assessoria':'Orientação individual de relatório de estágio','comprar-relatorio-de-estagio':'Contratação de orientação para relatório de estágio','quanto-custa-assessoria':'Planos de orientação de estágio','revisao-relatorio-de-estagio':'Revisão de relatório de estágio de autoria do estudante','contato':'Consulta de atendimento acadêmico','como-funciona':'Acompanhamento acadêmico por etapas','projetos-de-extensao':'Orientação para projetos de extensão'}
+    count={'pages':0,'images':0,'catalogs':0,'profiles':len(people),'guides':len(guide_links)+1,'ratings_removed':0}
+    for f in sorted(root.rglob('*.html')):
+        s=soup(f)
+        canon=s.select_one('link[rel=canonical]')
+        if not canon or not s.main:continue
+        url=canon['href']
+        slug=urlsplit(url).path.strip('/')
+        for t in s.select('link[rel="icon"]'):t.decompose()
+        tag=s.new_tag('link',rel='icon',href='/assets/favicon.png',type='image/png',sizes=str(w)+'x'+str(h));s.head.append(tag)
+        for section in s.select('[aria-label="Avaliações do atendimento"]'):
+            section.decompose();count['ratings_removed']+=1
+        scripts=s.select('script[type="application/ld+json"]')
+        if scripts:
+            g=graph(s)
+            # Consolidate the graphs so references can be checked in one document.
+            for tag in scripts[1:]:
+                other=json.loads(tag.string)
+                if isinstance(other,dict) and '@graph' in other:g.extend(other['@graph']);tag.decompose()
+            page=next((x for x in g if x.get('@id')==url+'#page'),None)
+            org=next((x for x in g if x.get('@id')==orgid and x.get('@type')=='Organization'),None)
+            if org:org['url']=origin+'/'
+            article=next((x for x in g if x.get('@type') in ('Article','BlogPosting')),None)
+            if article and org:
+                article['author']={'@type':'Organization','@id':orgid,'name':org.get('name','Relatório Estágio Pronto'),'url':origin+'/sobre/'}
+                if not s.select_one('.byline'):
+                    add(s,'<p class="byline">Autoria editorial: <a href="/sobre/">Relatório Estágio Pronto</a></p>')
+            # Only actual visible content images, not stock portrait claims.
+            image=s.main.select_one('figure img[src]') or s.main.select_one('img[src]')
+            if image and image.get('alt'):
+                src=urljoin(url,image['src'])
+                if src.startswith(origin+'/') and (root/urlsplit(src).path.lstrip('/')).is_file():
+                    im={'@type':'ImageObject','@id':url+'#primaryimage','contentUrl':src,'url':src,'caption':image['alt']}
+                    for dim in ('width','height'):
+                        if str(image.get(dim,'')).isdigit():im[dim]=int(image[dim])
+                    g.append(im);count['images']+=1
+                    if page:page['primaryImageOfPage']={'@id':im['@id']}
+                    if article:article['image']={'@id':im['@id']}
+            service=next((x for x in g if x.get('@type')=='Service'),None)
+            if service and slug in services:
+                service['name']=services[slug];service['serviceType']=services[slug];service['url']=url
+                if page:service['mainEntityOfPage']={'@id':page['@id']}
+                visible=s.main.get_text(' ',strip=True)
+                if slug!='projetos-de-extensao' and 'R$ 600' in visible and 'R$ 700' in visible:
+                    cat={'@type':'OfferCatalog','@id':url+'#planos','name':'Planos de assessoria','itemListElement':[{'@type':'Offer','name':n,'url':origin+'/quanto-custa-assessoria/','priceSpecification':{'@type':'PriceSpecification','minPrice':v,'priceCurrency':'BRL'},'itemOffered':{'@type':'Service','name':n,'provider':{'@id':orgid}}} for n,v in [('Assessoria',600),('Assessoria completa',700)]]}
+                    service['hasOfferCatalog']=cat;count['catalogs']+=1
+            setgraph(s,g)
+        write(f,s)
+        count['pages']+=1
+    tree.write(sitemap,encoding='utf-8',xml_declaration=True)
+    searchfile.write_text(json.dumps(search,ensure_ascii=False),encoding='utf-8')
+    assert len(urls)==80+len(guide_links)+1+len(people)
+    assert len(people)==5
+    print('INSTITUTIONAL_SEO '+json.dumps(count,ensure_ascii=False)+' sitemap='+str(len(urls)))
+
+institutional_seo(OUT)
 
 analytics_release(OUT)
