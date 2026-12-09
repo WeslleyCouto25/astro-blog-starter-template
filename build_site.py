@@ -1346,7 +1346,12 @@ def semantic_paa_v2(root):
         old_faq = []
         for n in original_nodes:
             ts = types(n)
-            if ts & {'Organization','WebSite','OfferCatalog','SiteNavigationElement'}:
+            if ts & {'Organization','WebSite','OfferCatalog'}:
+                continue
+            if 'SiteNavigationElement' in ts:
+                n['@id'] = url+'#navigation-'+str(len(extra)+1)
+                parts.append({'@id':n['@id']})
+                extra.append(n)
                 continue
             if 'FAQPage' in ts:
                 old_faq.extend(n.get('mainEntity', []))
@@ -1363,7 +1368,7 @@ def semantic_paa_v2(root):
                           'author':{'@id':orgid},'inLanguage':'pt-BR',
                           'abstract':page['intro']})
                 # Author is the organization already identified in the visible byline.
-                n['author'] = {'@type':'Organization','@id':orgid,'name':ORG_NAME,'url':BASE+'/sobre/'}
+                n['author'] = {'@type':'Organization','@id':orgid,'name':ORG_NAME,'url':BASE+'/'}
                 mains.append({'@id':n['@id']})
             elif 'Service' in ts:
                 n.update({'@id':url+'#service','url':url,'provider':{'@id':orgid},
