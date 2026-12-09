@@ -685,4 +685,153 @@ def extension_depth(root):
 extension_depth(OUT)
 
 
+
+# Final semantic validation, image discovery and institution-specific editorial depth.
+def final_search_release(root):
+    from bs4 import BeautifulSoup as Soup
+    from pathlib import Path
+    from urllib.parse import urljoin, urlsplit, urldefrag
+    from urllib.robotparser import RobotFileParser
+    import json, re, struct, zlib, collections, xml.etree.ElementTree as ET
+    root=Path(root)
+    origin=BASE
+    ns='http://www.sitemaps.org/schemas/sitemap/0.9'
+    ins='http://www.google.com/schemas/sitemap-image/1.1'
+    ET.register_namespace('',ns)
+    ET.register_namespace('image',ins)
+    urls=[x.text for x in ET.parse(root/'sitemap.xml').findall(f'{{{ns}}}url/{{{ns}}}loc')]
+    def local(u):
+        p=urlsplit(u).path
+        f=root/p.lstrip('/')
+        return f/'index.html' if p.endswith('/') else f
+    def normalize(s):
+        return ' '.join(str(s).split())
+    def load(f):
+        return Soup(f.read_text(encoding='utf-8'),'html.parser')
+    def save(f,s):
+        f.write_text(str(s),encoding='utf-8')
+    def graphs(s):
+        return [json.loads(t.string or t.get_text()) for t in s.select('script[type="application/ld+json"]')]
+    def graph(s):
+        return graphs(s)[0]['@graph']
+    def setgraph(s,g):
+        s.select_one('script[type="application/ld+json"]').string=json.dumps({'@context':'https://schema.org','@graph':g},ensure_ascii=False).replace('</','<\\/')
+    def meta(s,key,value,attr='name'):
+        t=s.head.find('meta',attrs={attr:key})
+        if t is None:
+            t=s.new_tag('meta',attrs={attr:key});s.head.append(t)
+        t['content']=value
+    # Additional independently authored guidance based on the current institutional portal.
+    additions={
+        'projeto-de-extensao-uniasselvi':'''<section class="commercial-section"><h2>Como acompanhar a extensão obrigatória no AVA da UNIASSELVI?</h2><p>Segundo o portal institucional, estudantes que ingressaram a partir de 2023 devem cumprir a extensão presencial durante a graduação, inclusive na modalidade a distância. No AVA, a área de extensão permite acompanhar a carga exigida e o progresso registrado. Confira também a situação do componente na área do seu curso.</p><h3>Antes de iniciar a atividade</h3><p>Verifique se você está inscrito no projeto correto, se o prazo permite executar a atividade e se o público externo tem relação com o objetivo. O portal informa que a declaração de vínculo institucional pode ser emitida na atividade após a adesão. Use esse documento quando precisar se apresentar à organização parceira.</p><h3>Como calcular as horas que ainda faltam?</h3><p>Subtraia as horas homologadas do total curricular exigido no AVA. Em um exemplo exclusivamente ilustrativo, uma graduação de 3.200 horas com exigência de 320 horas de extensão e 180 horas já validadas terá 140 horas pendentes. A carga efetiva é a registrada pela instituição; atividades em análise não devem ser contabilizadas como aprovadas.</p><h3>Programas, projetos, oficinas, eventos e serviços</h3><p>As modalidades têm finalidades diferentes. Um programa reúne ações relacionadas; um projeto tem objetivos e duração delimitados; oficinas priorizam aprendizagem; eventos promovem intercâmbio; serviços atendem demandas específicas. Em todas elas, confira o papel do estudante e a interação com a comunidade. A participação passiva em uma palestra não deve ser automaticamente tratada como extensão curricular.</p><h3>Checklist de conferência antes do envio</h3><ol><li>Compare os arquivos com o roteiro da atividade cadastrada.</li><li>Confirme o vínculo entre o objetivo, a ação executada e o público.</li><li>Verifique as autorizações e retire identificadores pessoais desnecessários.</li><li>Envie os registros no campo exigido e acompanhe a avaliação.</li></ol><p>Fonte: <a href="https://portal.uniasselvi.com.br/portal-da-extensao">Portal da Extensão da UNIASSELVI</a>. A orientação do AVA prevalece sobre este guia independente.</p></section>''',
+        'projetos-de-extensao':'''<section class="commercial-section"><h2>Qual é a diferença entre estágio, extensão e atividades complementares?</h2><p>O estágio é uma experiência formativa supervisionada em ambiente de trabalho; a extensão curricular aproxima a formação de demandas externas por meio de interação com a comunidade; atividades complementares seguem os critérios de aproveitamento previstos no curso. A eventual equivalência depende de previsão acadêmica aplicável, não da semelhança entre os nomes dos componentes.</p><table><thead><tr><th scope="col">Componente</th><th scope="col">Finalidade</th><th scope="col">Registro a conferir</th></tr></thead><tbody><tr><td>Estágio</td><td>Aprendizagem profissional supervisionada</td><td>Termo, plano de atividades e avaliação previstos no manual</td></tr><tr><td>Extensão</td><td>Interação com a comunidade e formação acadêmica</td><td>Projeto, execução, avaliação e registros exigidos pela instituição</td></tr><tr><td>Atividades complementares</td><td>Ampliação de experiências formativas</td><td>Critérios de aproveitamento e comprovantes aceitos</td></tr></tbody></table><p>Consulte a <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/lei/l11788.htm">Lei do Estágio</a> e o <a href="https://www.gov.br/inep/pt-br/acesso-a-informacao/perguntas-frequentes/censo-da-educacao-superior/modulo-curso/39-nossa-ies-procedeu-com">esclarecimento do Inep sobre a extensão curricular</a>.</p><h3>Exemplo de estrutura para um projeto de extensão</h3><p>Na etapa de identificação, registre o curso, a disciplina e a organização parceira. No diagnóstico, descreva a necessidade a partir de uma conversa autorizada. Nos objetivos, delimite o resultado que a intervenção procura alcançar. Na metodologia, explique o procedimento, o público, os materiais e a avaliação. Nos resultados, informe apenas os registros obtidos. Na reflexão, relacione a experiência aos conhecimentos da graduação e apresente os limites da atividade.</p></section>''',
+        'pedagogia':'''<section class="commercial-section"><h2>Como relacionar o relatório de Pedagogia ao planejamento didático?</h2><p>O relato de observação pode organizar episódios reais por objetivos, estratégias de ensino, participação dos alunos e condições do ambiente. Para analisar uma regência, compare o plano aprovado, as atividades conduzidas e os resultados observáveis. Não conclua que uma estratégia melhorou a aprendizagem sem registros adequados.</p><h3>Exemplo de análise pedagógica</h3><p>Em uma aula de leitura compartilhada, o estudante pode registrar os tipos de perguntas da professora, a participação da turma e as intervenções de mediação. Na análise, discuta a adequação das estratégias ao objetivo didático e identifique limitações da observação. Preserve a identidade das crianças e siga as orientações da escola e da instituição.</p><p>Para verificar exigências de extensão no curso, consulte o <a href="/projetos-de-extensao-por-universidade/">guia por instituição</a>; o roteiro de estágio deve ser conferido separadamente.</p></section>''',
+        'quanto-custa-assessoria':'''<section class="commercial-section"><h2>Como comparar propostas de orientação acadêmica?</h2><p>Compare entregas, número de etapas, prazo, forma de comunicação e condições de revisão, em vez de comparar apenas o preço inicial. Uma orientação pontual pode trabalhar a estrutura do texto e dúvidas específicas; o acompanhamento por etapas pode incluir planejamento e leitura crítica conforme a proposta. Não se trata de comprar autoria, documentos ou horas de estágio.</p><p>Projetos de extensão possuem necessidades distintas: leitura do roteiro, desenho da intervenção, organização dos registros reais e revisão da reflexão. O orçamento deve identificar quais etapas serão apoiadas e informar o preço total antes do aceite. Consulte também o <a href="/termos/">termo de contratação</a>.</p></section>'''
+    }
+    for slug,html in additions.items():
+        f=root/slug/'index.html'
+        s=load(f);s.main.append(Soup(html,'html.parser'));save(f,s)
+    # Explicit, stable favicon URL and verified icon binary; do not invent a crawler allow override.
+    png=(root/'assets/favicon.png').read_bytes()
+    assert png[:8]==b'\x89PNG\r\n\x1a\n'
+    width,height=struct.unpack('>II',png[16:24])
+    assert width==height and width>=48
+    offset=8;chunks=[]
+    while offset+12<=len(png):
+        n=struct.unpack('>I',png[offset:offset+4])[0]
+        end=offset+12+n
+        assert end<=len(png)
+        t=png[offset+4:offset+8]
+        assert zlib.crc32(png[offset+4:offset+8+n])&0xffffffff==struct.unpack('>I',png[offset+8+n:end])[0]
+        chunks.append(t);offset=end
+        if t==b'IEND':break
+    assert b'IHDR' in chunks and b'IDAT' in chunks and b'IEND' in chunks and offset==len(png)
+    ico=(root/'favicon.ico').read_bytes()
+    assert ico[:6]==b'\0\0\1\0\1\0' and ico[22:]==png
+    robots=root/'robots.txt'
+    old=robots.read_text(encoding='utf-8')
+    if origin+'/sitemap-imagens.xml' not in old:
+        robots.write_text(old.rstrip()+'\nSitemap: '+origin+'/sitemap-imagens.xml\n',encoding='utf-8')
+    rp=RobotFileParser();rp.parse(robots.read_text().splitlines())
+    assert all(rp.can_fetch(agent,origin+path) for agent,path in [('Googlebot','/'),('Googlebot-Image','/assets/favicon.png'),('Googlebot-Image','/favicon.ico')])
+    image_root=ET.Element(f'{{{ns}}}urlset')
+    counters=collections.Counter()
+    warnings=[]
+    errors=[]
+    allids=set()
+    refs=[]
+    for url in urls:
+        f=local(url);s=load(f)
+        assert len(s.select('link[rel=canonical]'))==1 and s.select_one('link[rel=canonical]')['href']==url,url
+        icons=s.select('link[rel="icon"]')
+        assert len(icons)==1 and icons[0]['href']=='/assets/favicon.png',url
+        # Expand the page's primary image to a real visible asset and update matching social metadata for the new guides.
+        g=graph(s)
+        primary=next((n for n in g if n.get('@id')==url+'#primaryimage'),None)
+        if primary and '/projeto-de-extensao-' in url:
+            src=primary.get('contentUrl',primary.get('url'))
+            if src and local(src).is_file():
+                meta(s,'og:image',src,'property');meta(s,'twitter:image',src)
+                meta(s,'og:image:alt',primary.get('caption',s.h1.get_text(' ',strip=True)),'property')
+                meta(s,'twitter:image:alt',primary.get('caption',s.h1.get_text(' ',strip=True)))
+        for n in g:
+            if n.get('@type')=='Article' and not n.get('image'):
+                if primary:n['image']={'@id':primary['@id']}
+                else:warnings.append([url,'Article sem imagem editorial visível'])
+        # Visible content only; omit decorative/navigation icons from image sitemap.
+        images=set()
+        for img in s.main.select('img[src]'):
+            src=urljoin(url,img['src'])
+            if not src.startswith(origin+'/') or not img.get('alt','').strip():continue
+            if not local(src).is_file():errors.append([url,'imagem ausente',src]);continue
+            if re.search(r'/(?:favicon|apple-touch-icon|professor-\d+|logo-brand|icon-brand)\.',src):continue
+            images.add(src)
+        if images:
+            entry=ET.SubElement(image_root,f'{{{ns}}}url')
+            ET.SubElement(entry,f'{{{ns}}}loc').text=url
+            for src in sorted(images):
+                ET.SubElement(ET.SubElement(entry,f'{{{ins}}}image'),f'{{{ins}}}loc').text=src
+            counters['image_pages']+=1;counters['image_links']+=len(images)
+        setgraph(s,g);save(f,s)
+        # Parse every JSON-LD script in the final HTML, not just the first.
+        docs=graphs(s);counters['jsonld_scripts']+=len(docs)
+        visible=normalize(s.main.get_text(' ',strip=True))
+        def walk(v):
+            if isinstance(v,dict):
+                typ=v.get('@type')
+                if typ:
+                    for t in typ if isinstance(typ,list) else [typ]:counters[t]+=1
+                if v.get('@id'):
+                    if len(v)>1:allids.add(v['@id'])
+                    else:refs.append((url,v['@id']))
+                if typ=='Question':
+                    answer=v.get('acceptedAnswer',{}).get('text','')
+                    if normalize(v.get('name','')) not in visible or (answer and normalize(answer) not in visible):
+                        warnings.append([url,'FAQ verificar correspondência textual',v.get('name','')])
+                if typ in ('Article','BlogPosting','NewsArticle'):
+                    if not all(v.get(k) for k in ('headline','author','publisher','mainEntityOfPage')):
+                        errors.append([url,'Article incompleto'])
+                    if not v.get('datePublished'):counters['article_date_not_documented']+=1
+                if typ=='ProfilePage' and not v.get('mainEntity'):errors.append([url,'ProfilePage sem mainEntity'])
+                if typ=='HowTo' and not v.get('step'):errors.append([url,'HowTo sem etapas'])
+                if typ=='ImageObject':
+                    src=v.get('contentUrl') or v.get('url')
+                    if isinstance(src,str) and src.startswith(origin+'/') and not local(src).is_file():errors.append([url,'ImageObject ausente',src])
+                for val in v.values():walk(val)
+            elif isinstance(v,list):
+                for item in v:walk(item)
+        for doc in docs:walk(doc)
+        counters['indexable_pages']+=1
+    for url,ref in refs:
+        if ref.startswith(origin+'/') and ref not in allids:
+            if '#' in ref:warnings.append([url,'referência JSON-LD sem nó declarado',ref])
+            elif not local(ref).is_file():errors.append([url,'referência local ausente',ref])
+    ET.ElementTree(image_root).write(root/'sitemap-imagens.xml',encoding='utf-8',xml_declaration=True)
+    report={'counts':dict(counters),'favicon':{'size':[width,height],'png_crc':'ok','ico_payload':'ok','robots_googlebot':'allowed in generated file'},'warnings':warnings,'errors':errors}
+    (root.parent/'seo-final-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+    print('FINAL_SEARCH_AUDIT '+json.dumps({'counts':dict(counters),'favicon':report['favicon'],'warnings_count':len(warnings),'warnings_sample':warnings[:12],'errors':errors},ensure_ascii=False))
+    assert not errors,errors
+
+final_search_release(OUT)
+
 analytics_release(OUT)
