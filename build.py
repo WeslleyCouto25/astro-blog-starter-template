@@ -832,6 +832,138 @@ def final_search_release(root):
     print('FINAL_SEARCH_AUDIT '+json.dumps({'counts':dict(counters),'favicon':report['favicon'],'warnings_count':len(warnings),'warnings_sample':warnings[:12],'errors':errors},ensure_ascii=False))
     assert not errors,errors
 
+
+# Course-specific extension guides, based on authentic field activity and official sources.
+def course_extension_release(root):
+    from bs4 import BeautifulSoup as Soup
+    from html import escape
+    from finalize import art
+    import json, xml.etree.ElementTree as ET
+    root=Path(root)
+    origin=BASE
+    ns='http://www.sitemaps.org/schemas/sitemap/0.9'
+    ET.register_namespace('',ns)
+    sitemap=root/'sitemap.xml';tree=ET.parse(sitemap);sr=tree.getroot()
+    searchfile=root/'assets/search.json';search=json.loads(searchfile.read_text())
+    template=(root/'projeto-de-extensao-uniasselvi/index.html').read_text()
+    date='2026-12-09'
+    courses=[
+    ('pedagogia','Pedagogia','pedagogia',
+    'Oficinas de leitura, mediação pedagógica e inclusão educacional',
+    'Um projeto de extensão em Pedagogia pode organizar uma intervenção educativa com uma escola, biblioteca, associação ou outro parceiro. A atividade parte de uma necessidade discutida com a comunidade e relaciona objetivos de aprendizagem, estratégias didáticas, materiais e avaliação.',
+    'Uma biblioteca comunitária relata dificuldade de envolver crianças em atividades de leitura. Antes de propor uma oficina, converse com a equipe sobre faixa etária, acessibilidade, livros disponíveis e autorização dos responsáveis. O diagnóstico não deve rotular crianças nem divulgar informações escolares individuais.',
+    [('Mapear a demanda','Identifique com o parceiro as necessidades de leitura e as condições de participação, sem aplicar diagnóstico clínico ou teste de proficiência não autorizado.'),('Planejar a mediação','Escolha textos adequados ao público e organize leitura compartilhada, perguntas de compreensão e uma atividade de expressão. Combine duração, materiais e acompanhamento com a equipe local.'),('Executar a oficina','Realize a atividade autorizada, adapte a linguagem conforme a participação e registre os ajustes. A presença de crianças exige cuidados especiais com imagem e privacidade.'),('Avaliar a experiência','Use registros agregados de participação e respostas voluntárias a perguntas de compreensão. Não generalize a aprendizagem escolar com base em um único encontro.')],
+    [('Leitura compartilhada','Biblioteca ou escola parceira','Participação nas atividades de interpretação'),('Inclusão educacional','Associação ou centro comunitário','Adequação e uso dos materiais acessíveis'),('Educação ambiental','Comunidade escolar','Compreensão dos conceitos discutidos')],
+    'Exemplo hipotético: uma oficina pode trabalhar a identificação de personagens e a sequência narrativa por meio de perguntas abertas. O relatório descreve as respostas observadas, as adaptações e os limites, sem atribuir notas às crianças.',
+    'Use o plano de atividades, o registro de materiais e a reflexão sobre a mediação. O relatório de extensão não substitui o relatório de regência do estágio.',
+    [('O projeto de extensão substitui a regência?','Não automaticamente. A matriz curricular distingue as atividades; consulte o roteiro de extensão e o manual de estágio.'),('Preciso fotografar as crianças?','Somente quando o roteiro exigir e houver autorização adequada. Prefira registros de materiais ou do ambiente sem identificação, quando aceitos pela instituição.'),('Como avaliar uma oficina de leitura?','Defina previamente uma atividade de compreensão e descreva os resultados observados de modo agregado. Não confunda satisfação com aprendizagem.')],
+    [('Programa Cantinho da Leitura — FNDE','https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/pdde/programa-cantinho-da-leitura/'),('Lei nº 15.247/2025 — Compromisso Nacional Criança Alfabetizada','https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15247.htm')]),
+    ('administracao','Administração','administracao',
+    'Educação financeira, processos organizacionais e desenvolvimento local',
+    'A extensão em Administração pode apoiar a aprendizagem de práticas de gestão em organizações comunitárias, associações e pequenos empreendimentos. A ação deve responder a uma demanda compartilhada, sem substituir serviços profissionais contratados nem prometer ganhos financeiros.',
+    'Uma associação deseja melhorar o controle de materiais usados em oficinas. Discuta com a equipe como são registrados recebimentos, saídas e perdas. Utilize exemplos fictícios na formação e só examine informações reais com autorização.',
+    [('Identificar o problema','Mapeie o fluxo atual e as dificuldades relatadas pelos responsáveis, distinguindo falta de registro de falta de recursos.'),('Construir uma proposta','Prepare uma planilha simples ou roteiro de controle, com campos de entrada, saída, saldo e responsável. Defina um objetivo que possa ser observado.'),('Aplicar a oficina','Demonstre o procedimento com dados fictícios e permita que a equipe pratique os registros. Ajuste o material à familiaridade dos participantes com ferramentas digitais.'),('Avaliar e devolver','Compare exercícios realizados, registre dúvidas recorrentes e entregue o material acordado. Não afirme redução de custos se ela não foi medida.')],
+    [('Orçamento familiar','Grupo comunitário','Capacidade de classificar receitas e despesas em exemplo fictício'),('Controle de estoque','Associação local','Preenchimento correto de registros de entrada e saída'),('Organização de processos','Entidade sem fins lucrativos','Identificação de etapas e responsabilidades')],
+    'Exemplo hipotético: os participantes registram a entrada de 30 itens e a saída de 12 em uma planilha didática. O saldo esperado é 18. O exercício verifica compreensão operacional, não o desempenho econômico real da entidade.',
+    'Descreva o processo escolhido, o material entregue, os exercícios e as limitações. Não divulgue receitas, despesas ou informações comerciais sem autorização.',
+    [('Posso realizar extensão em uma empresa?','Verifique se a ação tem interação com a comunidade e atende aos critérios curriculares. A simples execução de tarefas internas de uma empresa não garante o reconhecimento como extensão.'),('Como medir o resultado de uma oficina financeira?','Use exercícios de classificação e planejamento com valores fictícios, compare respostas se houve coleta adequada e registre dúvidas. Não prometa redução do endividamento.'),('É necessário usar dados financeiros reais?','Não. Dados fictícios são suficientes para exercícios educativos, desde que estejam identificados como exemplos.')],
+    [('Biblioteca de cidadania financeira — Banco Central','https://www.bcb.gov.br/cidadaniafinanceira/cidadania_biblioteca'),('Educação financeira — Banco Central','https://www.bcb.gov.br/meubc/faqs/s/educacao-financeira-sub')]),
+    ('enfermagem','Enfermagem','enfermagem',
+    'Educação em saúde, prevenção e promoção do cuidado',
+    'Um projeto de extensão em Enfermagem pode desenvolver ações educativas de promoção da saúde com a comunidade, sob orientação acadêmica e profissional pertinente. O estudante deve respeitar os limites de sua formação, as autorizações e os protocolos aplicáveis.',
+    'Uma organização comunitária solicita uma atividade educativa sobre higiene das mãos. Converse com os responsáveis sobre público, acesso a água e materiais, dúvidas comuns e adequação da linguagem. A proposta educativa não deve ser convertida em consulta, diagnóstico ou prescrição.',
+    [('Definir o público e a necessidade','Identifique as dúvidas relatadas e consulte o docente ou profissional supervisor. Delimite a atividade e exclua procedimentos clínicos não autorizados.'),('Selecionar materiais confiáveis','Utilize orientações oficiais adequadas ao contexto comunitário. Prepare cartazes ou demonstrações acessíveis e revise o material com a supervisão.'),('Realizar a atividade','Conduza uma conversa educativa e demonstração autorizada. Não colete informações clínicas, prontuários ou imagens identificáveis de pacientes.'),('Avaliar o entendimento','Utilize perguntas voluntárias sobre os conceitos discutidos e registros agregados. Descreva as limitações e não atribua redução de infecções a uma oficina sem evidência.')],
+    [('Higiene das mãos','Centro comunitário','Reconhecimento das situações discutidas'),('Acesso a informações do SUS','Associação de moradores','Compreensão dos canais de orientação apresentados'),('Promoção da saúde','Grupo comunitário','Participação e compreensão dos materiais educativos')],
+    'Exemplo hipotético: uma oficina trabalha situações do cotidiano em que a higiene das mãos é importante e promove demonstração orientada. A avaliação pode registrar a compreensão das situações apresentadas, sem coletar dados de saúde individuais.',
+    'Relate os objetivos educativos, materiais oficiais utilizados, procedimentos autorizados e aprendizagem. A atividade não equivale a atendimento clínico nem às horas de prática supervisionada do estágio.',
+    [('Posso fazer procedimentos de enfermagem na extensão?','Apenas quando autorizados pela instituição, compatíveis com a formação e realizados sob a supervisão e condições profissionais exigidas. Uma oficina educativa não autoriza procedimentos clínicos.'),('Posso usar fotografias de pacientes?','Evite a identificação de pacientes. Qualquer registro deve respeitar o sigilo, as autorizações e as regras institucionais.'),('Como medir o efeito de uma ação educativa?','Avalie a compreensão do conteúdo com instrumentos adequados e dados agregados. Não atribua efeitos clínicos que não foram medidos.')],
+    [('Metodologias de educação em saúde — Ministério da Saúde','https://www.gov.br/saude/pt-br/composicao/saps/pse/cursos/cursos'),('Higiene das mãos — Anvisa','https://www.gov.br/anvisa/pt-br/assuntos/servicosdesaude/prevencao-e-controle-de-infeccao-e-resistencia-microbiana/higienizacao-das-maos-1/dia-mundial-da-higiene-das-maos/dia-mundial-da-higiene-das-maos-2026')]),
+    ('direito','Direito','direito',
+    'Cidadania, educação para o consumo e acesso a direitos',
+    'A extensão em Direito pode promover educação jurídica e cidadania com materiais acessíveis, em diálogo com organizações comunitárias. O estudante deve diferenciar informação jurídica geral de orientação individualizada, representação e atividades privativas da advocacia.',
+    'Uma associação relata dúvidas sobre compras pela internet. Identifique os temas mais frequentes sem solicitar CPF, senhas, extratos ou documentos de casos individuais. Planeje uma atividade de informação geral com orientação acadêmica.',
+    [('Delimitar o tema','Escolha uma questão coletiva de cidadania e confirme a pertinência com o parceiro e o professor. Não prometa resolução de litígios.'),('Pesquisar fontes primárias','Consulte a legislação vigente e os materiais de órgãos públicos. Registre as fontes e revise o conteúdo para evitar generalizações incorretas.'),('Organizar a atividade','Apresente situações hipotéticas, canais oficiais de informação e limites da orientação. Encaminhe casos concretos aos serviços competentes.'),('Avaliar a compreensão','Proponha exercícios voluntários de identificação dos canais adequados e registre dúvidas gerais. Não exponha relatos pessoais ou informações processuais.')],
+    [('Educação para o consumo','Associação comunitária','Identificação de canais de informação e defesa do consumidor'),('Cidadania digital','Centro comunitário','Reconhecimento de cuidados com dados pessoais'),('Acesso à justiça','Organização social','Compreensão da diferença entre informação e atendimento individual')],
+    'Exemplo hipotético: uma atividade apresenta uma situação fictícia de compra on-line e discute como guardar comprovantes e localizar canais oficiais. O resultado avaliado é a compreensão desses passos, não a solução de um caso jurídico real.',
+    'O relatório deve apresentar fontes, público, objetivos, metodologia e limites. Não inclua documentos de processos ou dados identificáveis de pessoas atendidas.',
+    [('Estudante de Direito pode prestar consultoria jurídica?','A atividade extensionista não autoriza o exercício independente de atribuições privativas. A orientação sobre casos concretos deve observar a regulamentação e supervisão pertinentes.'),('Como escolher um tema jurídico?','Identifique dúvidas coletivas, verifique a competência acadêmica e consulte fontes normativas atualizadas. Prefira um problema que possa ser trabalhado de forma educativa.'),('Como citar as leis usadas?','Identifique número, data, dispositivo relevante e fonte oficial. Confira a redação vigente e separe interpretação de texto normativo.')],
+    [('Educação para o consumo — Ministério da Justiça','https://www.gov.br/mj/pt-br/assuntos/seus-direitos/consumidor/boletins-para-o-consumo'),('Estatuto da Advocacia — Lei nº 8.906/1994','https://www.planalto.gov.br/ccivil_03/leis/l8906.htm')]),
+    ('engenharia-civil','Engenharia Civil','estagio-engenharia-civil',
+    'Prevenção de riscos, sustentabilidade e educação para o ambiente construído',
+    'A extensão em Engenharia Civil pode abordar questões coletivas de sustentabilidade, acessibilidade, manutenção preventiva e educação para redução de riscos. As atividades devem respeitar a competência técnica, a orientação docente e os limites de atuação do estudante.',
+    'Moradores de uma comunidade desejam compreender informações de prevenção de desastres. Combine uma atividade educativa com o responsável local, consulte os materiais da Defesa Civil e evite visitas a áreas de risco ou avaliações estruturais independentes.',
+    [('Levantar a necessidade','Converse em local seguro com os responsáveis e identifique quais informações oficiais precisam ser compreendidas. Não realize inspeções em edificações instáveis.'),('Preparar material educativo','Selecione informações oficiais sobre prevenção e canais de atendimento. Revise o conteúdo com o responsável técnico ou acadêmico.'),('Realizar a ação','Organize uma oficina em ambiente autorizado e seguro. Explique os limites da atividade: não é vistoria, laudo, projeto estrutural ou certificação de segurança.'),('Avaliar e encaminhar','Registre a compreensão dos canais e medidas discutidas. Questões concretas de risco devem ser encaminhadas aos órgãos competentes e profissionais habilitados.')],
+    [('Prevenção de desastres','Associação de moradores','Identificação dos canais oficiais de alerta'),('Uso consciente da água','Centro comunitário','Compreensão dos hábitos discutidos'),('Acessibilidade','Organização comunitária','Identificação de barreiras em atividade educativa, sem emitir laudo')],
+    'Exemplo hipotético: participantes recebem cenários fictícios de alerta e discutem a quem recorrer segundo os materiais oficiais. A atividade avalia compreensão de informações, não classifica edificações nem mapeia risco técnico.',
+    'Documente as fontes, a atividade educativa, os materiais e a devolutiva. Separe registros de aprendizagem de qualquer diagnóstico profissional.',
+    [('Posso emitir um laudo em um projeto de extensão?','O projeto curricular não confere habilitação profissional. Laudos e avaliações técnicas devem observar atribuições legais, responsabilidade técnica e supervisão aplicáveis.'),('Como trabalhar prevenção de deslizamentos?','Use orientações oficiais da Defesa Civil em ambiente seguro. Não incentive participantes a entrar em locais de risco para coletar registros.'),('Como avaliar um projeto educativo de engenharia?','Use indicadores de compreensão e participação, descreva as limitações e não afirme redução de risco sem avaliação técnica apropriada.')],
+    [('Saiba como agir — Defesa Civil Nacional','https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/saiba-como-agir'),('Cartilha de ações comunitárias — Portal Capacidades','https://capacidades.gov.br/capaciteca/cartilha-para-acoes-comunitarias-de-reducao-de-risco-de-desastres-deslizamento-inundacao-enxurrada-alagamento-erosao')]),
+    ('tecnologia','Tecnologia e ADS','tecnologia',
+    'Inclusão digital, segurança da informação e uso consciente de tecnologia',
+    'A extensão em Tecnologia da Informação e Análise e Desenvolvimento de Sistemas (ADS) pode apoiar a inclusão digital, o uso seguro de ferramentas e a resolução de necessidades comunitárias. A intervenção deve respeitar a privacidade, a acessibilidade e o consentimento dos participantes.',
+    'Um grupo comunitário solicita ajuda para reconhecer mensagens fraudulentas. Identifique os dispositivos e dificuldades relatadas, sem solicitar senhas ou acessar contas pessoais. Prepare uma oficina com cenários simulados claramente identificados.',
+    [('Definir as competências','Escolha um objetivo, como reconhecer sinais de fraude ou compreender autenticação adicional. Combine formato e acessibilidade com o público.'),('Preparar exercícios','Use exemplos fictícios de mensagens e interfaces, sem links maliciosos, credenciais reais ou ferramentas de ataque. Consulte materiais do CERT.br disponibilizados por órgãos públicos.'),('Executar a oficina','Demonstre práticas seguras em ambiente de teste e oriente os participantes a usar canais oficiais. Não instale programas nem modifique contas sem autorização.'),('Avaliar a aprendizagem','Utilize exercícios de identificação de situações suspeitas e registros agregados. Se não houver pré-teste, não calcule ganho de aprendizagem como se houvesse.')],
+    [('Segurança digital','Grupo de idosos ou comunidade','Identificação de mensagens suspeitas em exemplos fictícios'),('Inclusão digital','Biblioteca comunitária','Execução de tarefas em ambiente de demonstração'),('Acessibilidade digital','Associação local','Uso de recursos de ampliação e leitura disponíveis')],
+    'Exemplo hipotético: um exercício apresenta quatro mensagens fictícias, duas contendo sinais de fraude. A equipe discute os indícios e formas de verificar a origem por canais oficiais. A avaliação registra respostas agregadas, sem armazenar dados pessoais.',
+    'O relatório identifica necessidades, recursos, procedimentos, indicadores e limitações. Separe protótipos de sistemas realmente implantados; não atribua à comunidade resultados que não foram observados.',
+    [('Preciso desenvolver um software no projeto de extensão de ADS?','Depende do roteiro. Oficinas, materiais educativos e protótipos podem ser pertinentes quando respondem a uma demanda comunitária e são aceitos pela instituição.'),('Posso coletar senhas para ajudar participantes?','Não. Use contas de teste e demonstrações. Cada participante deve manter o controle das próprias credenciais.'),('Como medir resultados em uma oficina digital?','Defina tarefas verificáveis e registre resultados agregados. Distinga participação, compreensão e mudança de comportamento.')],
+    [('Fascículos CERT.br — Governo Digital','https://www.gov.br/governodigital/pt-br/privacidade-e-seguranca/fasciculos-cert.br'),('Cartilhas de segurança — Polícia Federal','https://www.gov.br/pf/pt-br/assuntos/combate-a-crimes-ciberneticos/cartilhas-de-seguranca-da-informacao/cartilhas-de-seguranca')])]
+    def get(s):
+        return json.loads(s.select_one('script[type="application/ld+json"]').string)['@graph']
+    def put(s,g):
+        s.select_one('script[type="application/ld+json"]').string=json.dumps({'@context':'https://schema.org','@graph':g},ensure_ascii=False).replace('</','<\\/')
+    def add(s,html):
+        s.main.append(Soup(html,'html.parser'))
+    def update_existing(slug,html):
+        f=root/slug/'index.html';s=Soup(f.read_text(),'html.parser');add(s,html)
+        g=get(s)
+        for n in g:
+            if n.get('@type')=='Article':
+                n['dateModified']=date
+                s.main.append(Soup('<p class="byline">Conteúdo complementado em <time datetime="'+date+'">9 de dezembro de 2026</time>.</p>','html.parser'))
+                break
+        put(s,g);f.write_text(str(s),encoding='utf-8')
+    def meta(s,k,v,attr='name'):
+        t=s.head.find('meta',attrs={attr:k})
+        if not t:t=s.new_tag('meta',attrs={attr:k});s.head.append(t)
+        t['content']=v
+    links=[]
+    for slug,name,existing,theme,intro,diagnosis,steps,examples,case,report,questions,sources in courses:
+        p='projeto-de-extensao-'+slug;u=origin+'/'+p+'/'
+        title='Projeto de extensão em '+name+': temas, metodologia e relatório'
+        desc='Planeje um projeto de extensão em '+name+' com exemplos, diagnóstico comunitário, indicadores, fontes oficiais e roteiro de relatório.'
+        image=p+'.svg';(root/'assets'/image).write_text(art(p,title,'Por curso'),encoding='utf-8')
+        imgurl=origin+'/assets/'+image
+        s=Soup(template,'html.parser');old=get(s)
+        org=next(n for n in old if n.get('@type')=='Organization' and n.get('@id')==origin+'/#organization')
+        web=next(n for n in old if n.get('@type')=='WebSite')
+        s.title.string=title+' | Relatório Estágio Pronto';s.select_one('link[rel=canonical]')['href']=u
+        meta(s,'description',desc);meta(s,'robots','index,follow,max-image-preview:large')
+        for k,v in {'og:title':title,'og:description':desc,'og:url':u,'og:image':imgurl,'og:image:alt':theme,'og:type':'article'}.items():meta(s,k,v,'property')
+        for k,v in {'twitter:title':title,'twitter:description':desc,'twitter:image':imgurl,'twitter:image:alt':theme}.items():meta(s,k,v)
+        s.main.clear()
+        html='<article class="article narrow"><div class="crumb"><a href="/">Início</a> / <a href="/projetos-de-extensao/">Extensão</a> / '+escape(name)+'</div><h1>'+escape(title)+'</h1><p class="standfirst">'+escape(desc)+'</p><p class="byline">Autoria editorial: <a href="/sobre/">Relatório Estágio Pronto</a> · Publicado em <time datetime="'+date+'">9 de dezembro de 2026</time>.</p><figure><img src="/assets/'+image+'" width="640" height="360" decoding="async" loading="lazy" alt="'+escape(theme,quote=True)+'"></figure><h2>O que é um projeto de extensão em '+escape(name)+'?</h2><p>'+escape(intro)+'</p><h2>Temas para projetos de extensão em '+escape(name)+'</h2><table><thead><tr><th scope="col">Tema</th><th scope="col">Público ou parceiro</th><th scope="col">Indicador possível</th></tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+escape(x)+'</td>' for x in row)+'</tr>' for row in examples)+'</tbody></table><h2>Diagnóstico comunitário e escolha do problema</h2><p>'+escape(diagnosis)+'</p><h2>Como fazer o projeto de extensão: quatro etapas</h2><ol>'+''.join('<li><h3>'+escape(t)+'</h3><p>'+escape(d)+'</p></li>' for t,d in steps)+'</ol><h2>Exemplo de aplicação e avaliação</h2><p>'+escape(case)+'</p><h2>O que escrever no relatório final?</h2><p>'+escape(report)+'</p><p>O relatório pode incluir identificação, contexto, objetivos, metodologia, cronograma executado, resultados, discussão, referências e anexos autorizados, conforme o roteiro. Se houve divergência entre o plano e a execução, explique o motivo. Não preencha lacunas com atividades ou resultados inventados.</p><h2>Perguntas frequentes</h2>'+''.join('<h3>'+escape(q)+'</h3><p>'+escape(a)+'</p>' for q,a in questions)+'<h2>Fontes oficiais para aprofundamento</h2><ul>'+''.join('<li><a href="'+escape(link,quote=True)+'">'+escape(t)+'</a></li>' for t,link in sources)+'</ul><p>Guia independente de planejamento. Consulte os critérios da instituição e a supervisão acadêmica antes de executar a atividade.</p><p><a href="/projetos-de-extensao-por-universidade/">Guias por universidade</a> · <a href="/'+existing+'/">Relatório de estágio do curso</a> · <a href="/contato/">Consultar orientação acadêmica</a></p></article>'
+        add(s,html)
+        page={'@type':'WebPage','@id':u+'#page','name':title,'url':u,'description':desc,'inLanguage':'pt-BR','isPartOf':{'@id':web['@id']},'publisher':{'@id':org['@id']},'mainEntity':{'@id':u+'#article'},'breadcrumb':{'@id':u+'#breadcrumb'},'primaryImageOfPage':{'@id':u+'#primaryimage'}}
+        g=[org,web,page,{'@type':'Article','@id':u+'#article','headline':title,'description':desc,'author':{'@id':org['@id']},'publisher':{'@id':org['@id']},'mainEntityOfPage':{'@id':page['@id']},'datePublished':date,'dateModified':date,'image':{'@id':u+'#primaryimage'},'inLanguage':'pt-BR'},{'@type':'ImageObject','@id':u+'#primaryimage','contentUrl':imgurl,'url':imgurl,'caption':theme,'width':640,'height':360},{'@type':'BreadcrumbList','@id':u+'#breadcrumb','itemListElement':[{'@type':'ListItem','position':1,'name':'Início','item':origin+'/'},{'@type':'ListItem','position':2,'name':'Extensão','item':origin+'/projetos-de-extensao/'},{'@type':'ListItem','position':3,'name':name,'item':u}]},{'@type':'HowTo','@id':u+'#howto','name':'Como fazer o projeto de extensão: quatro etapas','step':[{'@type':'HowToStep','position':i+1,'name':t,'text':d} for i,(t,d) in enumerate(steps)]},{'@type':'FAQPage','@id':u+'#faq','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in questions]}]
+        put(s,g)
+        f=root/p/'index.html';f.parent.mkdir(parents=True,exist_ok=True);f.write_text(str(s),encoding='utf-8')
+        ET.SubElement(ET.SubElement(sr,f'{{{ns}}}url'),f'{{{ns}}}loc').text=u
+        search.append({'title':title,'description':desc,'category':'Extensão por curso','url':'/'+p+'/'})
+        links.append((name,p,theme))
+        update_existing(existing,'<section class="commercial-section"><h2>Projeto de extensão em '+escape(name)+'</h2><p>O estágio e a extensão têm finalidades e critérios diferentes. Consulte o <a href="/'+p+'/">guia de extensão em '+escape(name)+'</a> para conhecer temas, metodologia, indicadores e fontes oficiais aplicáveis à atividade comunitária.</p></section>')
+    listing='<section class="commercial-section"><h2>Projetos de extensão por curso de graduação</h2><ul>'+''.join('<li><a href="/'+p+'/">'+escape(n)+'</a> — '+escape(t)+'</li>' for n,p,t in links)+'</ul><p>Os exemplos servem ao planejamento de ações reais; a aprovação depende do roteiro acadêmico, do público e da supervisão.</p></section>'
+    for slug in ('projetos-de-extensao','projetos-de-extensao-por-universidade','mapa-do-site',''):
+        update_existing(slug,listing)
+    f=root/'projetos-de-extensao/index.html';s=Soup(f.read_text(),'html.parser');g=get(s)
+    g.append({'@type':'ItemList','@id':origin+'/projetos-de-extensao/#cursos','name':'Projetos de extensão por curso de graduação','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'url':origin+'/'+p+'/'} for i,(n,p,t) in enumerate(links)]})
+    put(s,g);f.write_text(str(s),encoding='utf-8')
+    tree.write(sitemap,encoding='utf-8',xml_declaration=True)
+    searchfile.write_text(json.dumps(search,ensure_ascii=False),encoding='utf-8')
+    print('COURSE_EXTENSION guides='+str(len(links))+' new_questions='+str(sum(len(c[-2]) for c in courses))+' linked_existing=10')
+
+course_extension_release(OUT)
+
 final_search_release(OUT)
 
 analytics_release(OUT)
