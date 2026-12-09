@@ -587,4 +587,102 @@ def institutional_seo(root):
 
 institutional_seo(OUT)
 
+# Distinct editorial questions and applied methodology; no changes to commercial workflow.
+def extension_depth(root):
+    from bs4 import BeautifulSoup as Soup
+    from html import escape
+    import json
+    from finalize import art
+    root=Path(root)
+    qa={
+    'projeto-de-extensao-uniasselvi':[
+    ('Como incluir uma atividade de extensão no AVA da UNIASSELVI?','A orientação pública da ouvidoria aponta o menu Extensão e a opção Incluir nova atividade. Consulte os projetos habilitados para seu curso, leia as etapas e confirme o período de execução antes de aderir. A disponibilidade é individual e pode variar entre matrículas.'),
+    ('Quantas fotos são necessárias no projeto de extensão da UNIASSELVI?','Não há um número universal que se aplique a todos os projetos. Confira as exigências do roteiro específico, a autorização de imagem e os registros de cada etapa. Se o documento não informar quantidade mínima, consulte a tutoria; não invente fotografias ou assinaturas.'),
+    ('O questionário socioeconômico vale para qualquer projeto?','Não necessariamente. Se o roteiro da atividade solicitar questionário, utilize o formulário indicado e explique sua finalidade aos participantes. Um instrumento de outro projeto não substitui o previsto para a atividade. Se o endereço do formulário estiver indisponível, comunique o problema à instituição.'),
+    ('Como conferir se as horas foram contabilizadas?','Compare a atividade cadastrada com o cronograma, o envio dos anexos e o status de validação no ambiente acadêmico. A entrega do relatório não equivale automaticamente à homologação das horas.')],
+    'projeto-de-extensao-anhanguera':[
+    ('Qual a diferença entre Projeto de Extensão I e II?','São componentes identificados separadamente na matriz pública de alguns cursos. A distinção de objetivos, carga horária e avaliação depende da matriz vigente e do roteiro de cada componente.'),
+    ('Como organizar o relatório final da extensão na Anhanguera?','Confira se a disciplina fornece um documento próprio. Registre a comunidade participante, a intervenção, o vínculo com as competências do curso e os resultados observados. Se houver campo de reflexão, descreva o que aprendeu com a experiência.'),
+    ('Um projeto de extensão substitui o estágio de Pedagogia?','Não automaticamente. A matriz pública de Pedagogia identifica estágios e projetos extensionistas separadamente. Cada componente tem objetivos e avaliação próprios.')],
+    'projeto-de-extensao-unopar':[
+    ('Posso fazer o projeto de extensão de ADS em uma associação?','É uma possibilidade se o tema, local e público forem adequados ao roteiro e aceitos pela instituição. Obtenha anuência do responsável e delimite uma ação compatível com as competências de tecnologia.'),
+    ('O que diferenciar no planejamento e no relato final?','O planejamento apresenta a necessidade, os objetivos e as atividades previstas. O relato final descreve o que aconteceu, quais ajustes foram feitos e como a aprendizagem foi avaliada. Não converta metas em resultados sem registros.')],
+    'projeto-de-extensao-uninter':[
+    ('Atividade extensionista e curso de extensão são a mesma coisa?','Não necessariamente. A atividade curricular depende do reconhecimento pelo curso e da relação com as competências acadêmicas e a comunidade. A oferta de curso de extensão não assegura seu aproveitamento na matriz.'),
+    ('Como organizar uma ação de extensão em gestão?','Converse com o público, defina um problema local, planeje uma intervenção educativa e obtenha a orientação acadêmica aplicável. Registre a participação e a aprendizagem observada.')],
+    'projeto-de-extensao-unicesumar':[
+    ('Como saber se uma atividade de extensão será aceita pela UniCesumar?','Verifique a matriz, as regras do curso e a documentação exigida no ambiente acadêmico. As atividades complementares, os cursos de extensão e a extensão curricularizada podem obedecer a critérios diferentes.'),
+    ('Quais documentos devo preparar?','A lista exata depende da modalidade e do roteiro: confira inscrição, autorização, registro de execução e relatório quando solicitados. Consulte os documentos institucionais antes de iniciar.')],
+    'projeto-de-extensao-estacio':[
+    ('Como localizar o programa de extensão da Estácio?','Consulte a página da instituição vinculada à matrícula e a orientação do componente curricular. A UNESA mantém seu programa institucional; outras instituições do grupo podem usar procedimentos próprios.'),
+    ('Como avaliar uma ação comunitária?','Defina indicadores antes da execução, como alcance e compreensão de um conteúdo. Use registros autorizados, devolutivas ou exercícios adequados, diferenciando participação de mudança efetivamente observada.')],
+    'projeto-de-extensao-unip':[
+    ('O que significa avaliação suficiente na extensão da UNIP?','O regimento consultado utiliza conceitos de avaliação para atividades de extensão. Confira a regulamentação aplicável à sua turma para saber quais critérios definem o resultado e como a carga horária é validada.'),
+    ('Horas complementares podem substituir extensão curricular?','Não presuma equivalência. A matriz e as regras da instituição definem como cada categoria é registrada e quais atividades são reconhecidas.')],
+    'projeto-de-extensao-cruzeiro-do-sul':[
+    ('Onde consultar como enviar o projeto de extensão?','A central de dúvidas da Universidade Cruzeiro do Sul oferece orientações institucionais. Consulte também o roteiro da disciplina e a plataforma da instituição específica de sua matrícula.'),
+    ('Como corrigir o relatório antes da entrega?','Compare o texto com os critérios do componente. Confira objetivos, público, etapas, evidências, limites e reflexão individual. Se faltar informação de campo, recupere os registros reais em vez de criar dados.')],
+    'assessoria':[
+    ('Como a orientação considera a faculdade do estudante?','A análise inicial compara a versão do manual, a matriz, a disciplina e a devolutiva disponível. O roteiro de Pedagogia pode exigir reflexão sobre regência; um curso tecnológico pode solicitar descrição de processos e resultados. A proposta delimita o apoio ao texto próprio.'),
+    ('Qual material levar para a primeira orientação?','Leve o manual vigente, o prazo de entrega, seu rascunho ou diário de campo e os comentários recebidos. Retire dados pessoais de terceiros. O atendimento pode esclarecer lacunas e organizar etapas sem substituir a execução do estágio.')],
+    'comprar-relatorio-de-estagio':[
+    ('É possível contratar ajuda sem comprar um trabalho de terceiros?','Sim. A orientação acadêmica pode ajudar a interpretar critérios, organizar registros reais, planejar a redação e revisar o texto de autoria do estudante. A contratação deve especificar o escopo, prazo, preço e condições de revisão.'),
+    ('O atendimento pode organizar um projeto de extensão?','O acompanhamento pode orientar o planejamento, a metodologia e a revisão do relato próprio. A realização da ação comunitária, os registros e as autorizações continuam sob responsabilidade do estudante e dos participantes.')],
+    'quanto-custa-assessoria':[
+    ('Por que o preço de um projeto de extensão é individual?','O orçamento depende do apoio solicitado: esclarecimento do roteiro, planejamento de uma ação, leitura crítica ou revisão do relato. O valor de assessoria de estágio não é automaticamente o preço de um projeto de extensão.'),
+    ('O orçamento muda conforme a faculdade?','O nome da instituição, isoladamente, não determina o preço. São analisados o escopo, o prazo, o material disponível e os critérios do curso. O preço total deve ser informado antes do aceite.')],
+    'revisao-relatorio-de-estagio':[
+    ('Como conferir se o relatório atende ao manual da faculdade?','Monte uma lista de requisitos com a seção correspondente do seu texto. Verifique a estrutura solicitada, as atividades reais, a consistência das referências e os anexos autorizados. Compare cada comentário do professor com uma alteração realizada.'),
+    ('Qual é a diferença entre revisão formal e revisão de conteúdo?','A revisão formal verifica apresentação, linguagem e referências. A revisão de conteúdo trabalha coerência entre objetivos, descrição, análise e conclusão, sem inserir experiências ou resultados não realizados.')],
+    'pedagogia':[
+    ('Como diferenciar observação, participação e regência no relatório?','Na observação, o estudante registra e analisa a prática acompanhada. Na participação, descreve o apoio autorizado à rotina da turma. Na regência, documenta o planejamento, a intervenção conduzida e a reflexão sobre a aprendizagem, segundo o manual de estágio.'),
+    ('Projeto de extensão em Pedagogia é igual ao estágio?','Não. A extensão curricular envolve interação com a comunidade, enquanto o estágio tem atividades supervisionadas e critérios próprios de formação prática. Consulte a matriz e os roteiros de cada componente.')],
+    'como-fazer-relatorio-de-estagio':[
+    ('Qual é a ordem das partes do relatório de estágio?','A estrutura costuma incluir identificação, introdução, caracterização do campo, atividades, análise, conclusão, referências e anexos quando exigidos. A sequência definitiva deve seguir o manual do curso.'),
+    ('O que escrever quando não tenho todos os dados do campo?','Identifique a informação faltante e consulte os registros autorizados ou o supervisor. Não invente atividades, datas, horas ou resultados. Se um dado não puder ser recuperado, explique a limitação de forma compatível com o roteiro.')]}
+    def update(f,questions):
+        s=Soup(f.read_text(encoding='utf-8'),'html.parser')
+        scripts=s.select('script[type="application/ld+json"]')
+        data=json.loads(scripts[0].string)
+        g=data['@graph']
+        url=s.select_one('link[rel=canonical]')['href']
+        slug=f.parent.name
+        # Avoid duplicate questions when previous editorial sections already contain them.
+        seen={x.get_text(' ',strip=True).casefold() for x in s.select('h2,h3,summary')}
+        qs=[(q,a) for q,a in questions if q.casefold() not in seen]
+        section='<section class="commercial-section"><h2>Dúvidas específicas sobre o tema</h2>'+''.join('<h3>'+escape(q)+'</h3><p>'+escape(a)+'</p>' for q,a in qs)+'</section>'
+        if qs:
+            s.main.append(Soup(section,'html.parser'))
+            faq=next((x for x in g if x.get('@type')=='FAQPage'),None)
+            new=[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in qs]
+            if faq:
+                existing={x.get('name','').casefold() for x in faq.get('mainEntity',[])}
+                faq.setdefault('mainEntity',[]).extend(x for x in new if x['name'].casefold() not in existing)
+            else:g.append({'@type':'FAQPage','@id':url+'#faq','mainEntity':new})
+        if slug.startswith('projeto-de-extensao-'):
+            filename=slug+'.svg'
+            title=s.h1.get_text(' ',strip=True)
+            (root/'assets'/filename).write_text(art(slug,title,'Documentação'),encoding='utf-8')
+            alt='Ilustração editorial de planejamento e documentação: '+title
+            s.h1.insert_after(Soup('<figure><img src="/assets/'+filename+'" width="640" height="360" loading="lazy" decoding="async" alt="'+escape(alt,quote=True)+'"></figure>','html.parser'))
+            img={'@type':'ImageObject','@id':url+'#primaryimage','contentUrl':BASE+'/assets/'+filename,'url':BASE+'/assets/'+filename,'width':640,'height':360,'caption':alt}
+            g.append(img)
+            for n in g:
+                if n.get('@type')=='Article':n['image']={'@id':img['@id']}
+                if n.get('@id')==url+'#page':n['primaryImageOfPage']={'@id':img['@id']}
+        scripts[0].string=json.dumps(data,ensure_ascii=False).replace('</','<\\/')
+        f.write_text(str(s),encoding='utf-8')
+        return len(qs)
+    total=0
+    for slug,questions in qa.items():
+        total+=update(root/slug/'index.html',questions)
+    f=root/'projetos-de-extensao/index.html'
+    s=Soup(f.read_text(encoding='utf-8'),'html.parser')
+    s.main.append(Soup('''<section class="commercial-section"><h2>Metodologia para planejar e avaliar um projeto de extensão</h2><p>O planejamento deve relacionar uma demanda comunitária a um objetivo verificável. Antes de escolher a atividade, converse com o responsável pelo local e confirme se o público considera a intervenção necessária. Registre o diagnóstico com linguagem clara, sem expor pessoas ou dados sensíveis.</p><h3>Matriz de planejamento da intervenção</h3><table><thead><tr><th scope="col">Etapa</th><th scope="col">O que definir</th><th scope="col">Como verificar</th></tr></thead><tbody><tr><td>Diagnóstico</td><td>Problema, público e contexto</td><td>Conversa autorizada ou registros existentes</td></tr><tr><td>Objetivo</td><td>Aprendizagem ou mudança esperada</td><td>Indicador e critério de avaliação</td></tr><tr><td>Execução</td><td>Cronograma, materiais e responsáveis</td><td>Registro datado das atividades reais</td></tr><tr><td>Avaliação</td><td>Alcance, compreensão e limitações</td><td>Instrumento adequado e dados agregados</td></tr><tr><td>Devolutiva</td><td>Resultados e materiais para a comunidade</td><td>Registro da entrega e reflexão do estudante</td></tr></tbody></table><h3>Exemplo de objetivo e indicador</h3><p>Em uma oficina de inclusão digital, um objetivo possível é ensinar participantes a reconhecer mensagens suspeitas. Um indicador pode ser a proporção de respostas corretas em um exercício voluntário e anônimo antes e depois da oficina. A comparação só deve ser apresentada quando os dados tiverem sido efetivamente coletados; a presença dos participantes não prova aprendizagem. Caso a avaliação não tenha sido realizada, descreva essa limitação.</p><h3>Como elaborar o relato final de extensão?</h3><p>Organize o texto em contexto, objetivos, procedimentos, descrição da intervenção, resultados e reflexão sobre a formação. Indique as diferenças entre o planejamento e a execução. Os registros de campo, imagens e questionários devem corresponder ao que ocorreu e respeitar as autorizações. As exigências de entrega e avaliação são as do roteiro institucional da atividade.</p><p><a href="/projetos-de-extensao-por-universidade/">Consulte os guias por instituição</a> para identificar a fonte oficial e o procedimento do seu curso.</p></section>''','html.parser'))
+    f.write_text(str(s),encoding='utf-8')
+    print('EXTENSION_DEPTH questions='+str(total)+' unique_guide_images=8')
+
+extension_depth(OUT)
+
+
 analytics_release(OUT)
