@@ -12,6 +12,11 @@ PHONE_LABEL = "+55 (41) 98501-5076"
 WHATSAPP = "https://wa.me/" + PHONE + "?text=Ol%C3%A1%2C%20quero%20solicitar%20um%20or%C3%A7amento%20de%20apoio%20acad%C3%AAmico."
 CONTACT_HOURS = "Atendimento on-line pelo WhatsApp."
 ORG_NAME = "Comprar TCC e Monografia"
+LEGAL_NAME = "EDUC TECH LTDA"
+CNPJ = "68.211.989/0001-16"
+ADDRESS = "Praia de Botafogo, 316, 1209, Sala 4 e Sala 5"
+COMPANY_EMAIL = "contato@eductech.com.br"
+COMPANY_TYPE = "Instituição de Educação Autônoma e EAD"
 
 SERVICES = [
     {
@@ -288,8 +293,8 @@ ARTICLES = [
 PAGES = [
     {
         "path":"index.html","kind":"home","nav":"home",
-        "title":"Comprar TCC e Monografia | Pagamento Após a Entrega",
-        "description":"Comprar TCC e Monografia: assessoria técnica, orientação, revisão e formatação ABNT. Pagamento após a entrega do serviço contratado. Orçamento de R$ 10 a R$ 40 por página.",
+        "title":"Comprar TCC e Monografia | EDUC TECH LTDA",
+        "description":"Comprar TCC e Monografia é uma marca da EDUC TECH LTDA, CNPJ 68.211.989/0001-16, Instituição de Educação Autônoma e EAD. Orientação acadêmica, revisão e formatação ABNT.",
         "h1":"Orçamento para TCC e monografia.",
         "intro":"Apoio técnico para você desenvolver o próprio trabalho: orientação acadêmica, revisão textual, normalização e metodologia.",
         "blocks":[
@@ -364,11 +369,13 @@ PAGES = [
     },
     {
         "path":"sobre/index.html","kind":"about","nav":"about",
-        "title":"Sobre a Empresa | Comprar TCC e Monografia",
-        "description":"Conheça a proposta de apoio acadêmico, o escopo dos serviços e as informações de atendimento pelo WhatsApp.",
+        "title":"Sobre a Empresa | EDUC TECH LTDA",
+        "description":"Identificação da EDUC TECH LTDA, CNPJ 68.211.989/0001-16, responsável pela marca Comprar TCC e Monografia.",
         "h1":"Apoio acadêmico com escopo definido",
         "intro":"Atendimento on-line para orientar, revisar e normalizar trabalhos que continuam sendo escritos pelos próprios estudantes.",
         "blocks":[
+            ("h2","Identificação da empresa"),
+            ("p","Comprar TCC e Monografia é uma marca da EDUC TECH LTDA, CNPJ 68.211.989/0001-16, Instituição de Educação Autônoma e EAD. Endereço: Praia de Botafogo, 316, 1209, Sala 4 e Sala 5. E-mail: contato@eductech.com.br. Telefone: +55 (41) 98501-5076."),
             ("h2","Uma proposta técnica e transparente"),
             ("p","O atendimento começa pela necessidade apresentada, pelas instruções do curso, pelo prazo e pelo material já produzido. A equipe explica o tipo de apoio indicado, os limites do serviço e a forma de devolutiva antes de iniciar."),
             ("h2","Serviços oferecidos"),
@@ -406,7 +413,7 @@ PAGES = [
         "intro":"Esta página explica quais dados podem ser tratados durante a navegação e no contato pelo WhatsApp.",
         "blocks":[
             ("h2","Responsável pelo atendimento"),
-            ("p","O site é apresentado pela marca Comprar TCC e Monografia. Para dúvidas sobre informações enviadas durante o atendimento, use o WhatsApp +55 (41) 98501-5076. A identificação jurídica da empresa e o canal de privacidade precisam ser confirmados antes da publicação aberta deste protótipo."),
+            ("p","O site Comprar TCC e Monografia é operado pela EDUC TECH LTDA, CNPJ 68.211.989/0001-16, Instituição de Educação Autônoma e EAD. Endereço: Praia de Botafogo, 316, 1209, Sala 4 e Sala 5. Para assuntos sobre dados pessoais e atendimento, escreva para contato@eductech.com.br ou fale pelo WhatsApp +55 (41) 98501-5076."),
             ("h2","Dados tratados pela navegação"),
             ("p","O site não possui cadastro, área de usuário, pagamento, envio de arquivos ou ferramenta de medição de audiência. O simulador de orçamento calcula uma faixa no navegador. Se você escolher abrir o WhatsApp, os dados incluídos na mensagem só serão enviados quando você decidir enviá-la pelo próprio aplicativo."),
             ("h2","Contato pelo WhatsApp"),
@@ -418,7 +425,7 @@ PAGES = [
             ("h2","Cookies e preferências"),
             ("p","O banner permite aceitar ou recusar categorias opcionais e reabrir as preferências. No protótipo, nenhuma ferramenta de análise ou publicidade está conectada. A escolha fica guardada no navegador para manter a decisão entre visitas. Consulte a [Política de Cookies](/politica-de-cookies/)."),
             ("h2","Identificação e canal de privacidade"),
-            ("callout","Informações a validar para publicação aberta","A razão social, o CNPJ e o canal responsável por pedidos de privacidade ainda precisam ser confirmados pela empresa e incluídos nesta página.")
+            ("callout","Identificação da empresa","Controladora dos dados no contexto deste site: EDUC TECH LTDA, CNPJ 68.211.989/0001-16, marca Comprar TCC e Monografia. Endereço: Praia de Botafogo, 316, 1209, Sala 4 e Sala 5. Canal de contato e privacidade: contato@eductech.com.br.")
         ]
     },
     {
@@ -441,7 +448,7 @@ PAGES = [
             ("h2","Links externos"),
             ("p","Links para WhatsApp e outros provedores levam a serviços que têm políticas próprias. A empresa não controla a disponibilidade ou o conteúdo de páginas externas."),
             ("h2","Contato"),
-            ("p","Dúvidas sobre estes termos podem ser enviadas pelo [WhatsApp](/contato/). A identificação jurídica da empresa será atualizada após validação dos dados cadastrais.")
+            ("p","Este site e a marca Comprar TCC e Monografia são operados pela EDUC TECH LTDA, CNPJ 68.211.989/0001-16, Instituição de Educação Autônoma e EAD. Endereço: Praia de Botafogo, 316, 1209, Sala 4 e Sala 5. Contato: contato@eductech.com.br ou WhatsApp +55 (41) 98501-5076.")
         ]
     },
     {
@@ -632,19 +639,28 @@ def schema_for(page, canonical):
     if page["kind"] == "home":
         org = {
             "@context":"https://schema.org",
-            "@type":"Organization",
+            "@type":["Organization","EducationalOrganization"],
             "@id":org_id,
             "name":ORG_NAME,
+            "legalName":LEGAL_NAME,
             "alternateName":"Comprar TCC",
+            "taxID":CNPJ,
             "url":BASE + "/",
+            "email":COMPANY_EMAIL,
+            "address":{
+                "@type":"PostalAddress",
+                "streetAddress":ADDRESS,
+                "addressCountry":"BR"
+            },
             "logo":{"@type":"ImageObject","url":BASE + "/assets/logo.svg"},
             "image":BASE + "/assets/social-card.webp",
-            "description":"Apoio acadêmico on-line: orientação, revisão textual, normalização e metodologia.",
+            "description":"EDUC TECH LTDA (CNPJ 68.211.989/0001-16), Instituição de Educação Autônoma e EAD, responsável pela marca Comprar TCC e Monografia. Atua com orientação acadêmica, revisão textual, normalização e metodologia.",
             "telephone":"+55-41-98501-5076",
             "areaServed":{"@type":"Country","name":"Brasil"},
             "contactPoint":{
                 "@type":"ContactPoint",
                 "telephone":"+55-41-98501-5076",
+                "email":COMPANY_EMAIL,
                 "contactType":"customer service",
                 "availableLanguage":["Portuguese"]
             },
@@ -924,7 +940,7 @@ def page_html(page):
 </div><div class="portal-ribbon"><div class="container"><span>★ PORTAL UNIVERSITÁRIO</span><span>GUIAS · PESQUISA · REVISÃO · ABNT</span><a href="/orcamento/">ORÇAMENTO</a></div></div></header>
 {body_html(page)}
 <footer class="site-footer"><div class="container footer-main">
-<div class="footer-about"><a class="brand brand-footer" href="/"><img src="/assets/logo-light.svg" width="48" height="48" alt=""><span>{ORG_NAME}<small>Orientação · Revisão · Normalização</small></span></a><p>Apoio técnico para quem está desenvolvendo o próprio trabalho acadêmico.</p><a class="footer-contact" href="tel:+{PHONE}">{PHONE_LABEL}</a><a class="footer-contact" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">Pedir orçamento pelo WhatsApp</a></div>
+<div class="footer-about"><a class="brand brand-footer" href="/"><img src="/assets/logo-light.svg" width="48" height="48" alt=""><span>{ORG_NAME}<small>Orientação · Revisão · Normalização</small></span></a><p>Apoio técnico para quem está desenvolvendo o próprio trabalho acadêmico.</p><p class="company-identity"><strong>Marca:</strong> {ORG_NAME}<br><strong>Razão social:</strong> {LEGAL_NAME} · <strong>CNPJ:</strong> {CNPJ}<br><strong>Atividade:</strong> {COMPANY_TYPE}<br><strong>Endereço:</strong> {ADDRESS}<br><a href="mailto:{COMPANY_EMAIL}">{COMPANY_EMAIL}</a></p><a class="footer-contact" href="tel:+{PHONE}">{PHONE_LABEL}</a><a class="footer-contact" href="{WHATSAPP}" target="_blank" rel="noopener noreferrer">Pedir orçamento pelo WhatsApp</a></div>
 <div class="footer-column"><h2>Atendimento</h2><a href="/sobre/">Sobre</a><a href="/como-funciona/">Como funciona</a><a href="/universidades/">Universidades e estados</a><a href="/contato/">Fale com a equipe</a><a href="/orcamento/">Orçamento e valores</a></div>
 <div class="footer-column"><h2>Serviços</h2>{''.join('<a href="'+s['path']+'">'+esc(s['name'])+'</a>' for s in SERVICES)}<a href="/artigos/">Caderno acadêmico</a></div>
 <div class="footer-column"><h2>Informações</h2><a href="/politica-de-privacidade/">Privacidade</a><a href="/politica-de-cookies/">Cookies</a><a href="/termos-de-uso/">Termos de uso</a><a href="/acessibilidade/">Acessibilidade</a><button class="footer-cookie-link" type="button" data-cookie-open>Preferências de cookies</button></div>
